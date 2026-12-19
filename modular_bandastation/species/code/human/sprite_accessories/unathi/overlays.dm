@@ -1,4 +1,4 @@
-/// The two detail overlays follow their parent style, but keep their own dye on a severed head.
+/// Crest details follow the parent style and keep their own dye on a severed head.
 /datum/bodypart_overlay/simple/body_marking/unathi
 	applies_to = list(/obj/item/bodypart/head)
 	offset_location = UPPER_BODY
@@ -23,15 +23,6 @@
 /datum/bodypart_overlay/simple/body_marking/unathi/crest/detail
 	is_detail = TRUE
 	dna_color_feature_key = FEATURE_UNATHI_CREST_DETAIL_COLOR
-
-/datum/bodypart_overlay/simple/body_marking/unathi/facial
-	dna_feature_key = FEATURE_UNATHI_FACIAL
-	dna_color_feature_key = FEATURE_UNATHI_FACIAL_COLOR
-	hide_flags = HIDEFACIALHAIR
-
-/datum/bodypart_overlay/simple/body_marking/unathi/facial/detail
-	is_detail = TRUE
-	dna_color_feature_key = FEATURE_UNATHI_FACIAL_DETAIL_COLOR
 
 /datum/bodypart_overlay/simple/body_marking/unathi/markings
 	dna_feature_key = FEATURE_UNATHI_MARKINGS

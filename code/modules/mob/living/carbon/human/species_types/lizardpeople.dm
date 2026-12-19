@@ -15,8 +15,6 @@
 		/datum/bodypart_overlay/simple/body_marking/unathi/markings = SPRITE_ACCESSORY_NONE,
 		/datum/bodypart_overlay/simple/body_marking/unathi/crest = SPRITE_ACCESSORY_NONE,
 		/datum/bodypart_overlay/simple/body_marking/unathi/crest/detail = SPRITE_ACCESSORY_NONE,
-		/datum/bodypart_overlay/simple/body_marking/unathi/facial = SPRITE_ACCESSORY_NONE,
-		/datum/bodypart_overlay/simple/body_marking/unathi/facial/detail = SPRITE_ACCESSORY_NONE,
 	)
 	mutant_organs = list(
 		/obj/item/organ/horns = SPRITE_ACCESSORY_NONE,

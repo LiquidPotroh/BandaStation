@@ -109,11 +109,6 @@ export const unathi_crest_color: Feature<string> = {
   component: FeatureColorInput,
 };
 
-export const unathi_facial_color: Feature<string> = {
-  name: 'Отростки морды - цвет',
-  component: FeatureColorInput,
-};
-
 export const unathi_markings_color: Feature<string> = {
   name: 'Метки на голове - цвет',
   component: FeatureColorInput,
@@ -130,7 +125,7 @@ export const unathi_horns_color: Feature<string> = {
 };
 
 export const unathi_frills_color: Feature<string> = {
-  name: 'Воротник - цвет',
+  name: 'Отростки морды - цвет',
   component: FeatureColorInput,
 };
 

@@ -106,8 +106,8 @@
 
 /datum/sprite_accessory/frills/big
 	name = "Big"
-	icon = 'icons/bandastation/mob/species/lizardperson/sprite_accessories/frills.dmi'
-	icon_state = "big"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
+	icon_state = "bigfrills"
 
 /datum/sprite_accessory/frills/cobrahood
 	name = "Cobrahood"
@@ -121,13 +121,13 @@
 
 /datum/sprite_accessory/frills/neck
 	name = "Neck"
-	icon = 'icons/bandastation/mob/species/lizardperson/sprite_accessories/frills.dmi'
-	icon_state = "neck"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
+	icon_state = "neckfrills"
 
 /datum/sprite_accessory/frills/neckfull
 	name = "Neck Full"
-	icon = 'icons/bandastation/mob/species/lizardperson/sprite_accessories/frills.dmi'
-	icon_state = "neckfull"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
+	icon_state = "neckfullfrills"
 
 /datum/sprite_accessory/frills/cobraslim
 	name = "Cobraslim"

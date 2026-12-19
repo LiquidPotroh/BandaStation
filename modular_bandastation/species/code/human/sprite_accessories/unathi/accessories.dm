@@ -179,83 +179,69 @@
 	name = "Dorsal Frills"
 	icon_state = "dorsalfrills"
 
-/datum/sprite_accessory/unathi_facial
-	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
-
-/datum/sprite_accessory/unathi_facial/longspines
+/datum/sprite_accessory/frills/longspines
 	name = "Long Spines"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "longspines"
 
-/datum/sprite_accessory/unathi_facial/shortspines
+/datum/sprite_accessory/frills/shortspines
 	name = "Short Spines"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "shortspines"
 
-/datum/sprite_accessory/unathi_facial/dracfrills
+/datum/sprite_accessory/frills/dracfrills
 	name = "Spiny Aquatic Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "dracfrills"
 
-/datum/sprite_accessory/unathi_facial/dracfrills_webbed
+/datum/sprite_accessory/frills/dracfrills_webbed
 	name = "Spiny Aquatic Webbed Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "dracfrills_webbed"
 
-/datum/sprite_accessory/unathi_facial/aquaticfrills
+/datum/sprite_accessory/frills/aquaticfrills
 	name = "Aquatic Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "aquaticfrills"
 
-/datum/sprite_accessory/unathi_facial/aquaticfrills_webbed
-	name = "Aquatic Webbed Frills"
-	icon_state = "aquaticfrills_webbed"
-
-/datum/sprite_accessory/unathi_facial/longfrills
+/datum/sprite_accessory/frills/longfrills
 	name = "Long Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "longfrills"
 
-/datum/sprite_accessory/unathi_facial/longfrills_webbed
-	name = "Long Webbed Frills"
-	icon_state = "longfrills_webbed"
-
-/datum/sprite_accessory/unathi_facial/shortfrills
+/datum/sprite_accessory/frills/shortfrills
 	name = "Short Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "shortfrills"
 
-/datum/sprite_accessory/unathi_facial/shortfrills_webbed
-	name = "Short Webbed Frills"
-	icon_state = "shortfrills_webbed"
-
-/datum/sprite_accessory/unathi_facial/shortfrillsalt
+/datum/sprite_accessory/frills/shortfrillsalt
 	name = "Short Webbed Frills Alt"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "shortfrillsalt"
 
-/datum/sprite_accessory/unathi_facial/bigfrills
-	name = "Big Webbed Frills"
-	icon_state = "bigfrills"
-
-/datum/sprite_accessory/unathi_facial/neckfullfrills
-	name = "Full Neck Frills"
-	icon_state = "neckfullfrills"
-
-/datum/sprite_accessory/unathi_facial/neckfrills
-	name = "Neck Frills"
-	icon_state = "neckfrills"
-
-/datum/sprite_accessory/unathi_facial/sidefrills
+/datum/sprite_accessory/frills/sidefrills
 	name = "Side Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "sidefrills"
 
-/datum/sprite_accessory/unathi_facial/dorsalfrills
+/datum/sprite_accessory/frills/dorsalfrills
 	name = "Dorsal Frills"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "dorsalfrills"
 
-/datum/sprite_accessory/unathi_facial/chin_horns
+/datum/sprite_accessory/frills/chin_horns
 	name = "Chin Horns"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "chin_horns"
 
-/datum/sprite_accessory/unathi_facial/adorns_horns
+/datum/sprite_accessory/frills/adorns_horns
 	name = "Horn Adorns"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "adorns_horns"
 
-/datum/sprite_accessory/unathi_facial/spikes_horns
+/datum/sprite_accessory/frills/spikes_horns
 	name = "Spikes"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
 	icon_state = "spikes_horns"
 
 /datum/sprite_accessory/unathi_markings
@@ -312,23 +298,3 @@
 	icon = 'modular_bandastation/species/icons/unathi/body.dmi'
 	icon_state = "unathi_banded"
 	gender_specific = TRUE
-
-// Paradise tail animations use a slower rhythm than the separate TG spine layer.
-
-/datum/sprite_accessory/tails/lizard/unathi_smooth
-	name = "Unathi Smooth"
-	icon = 'modular_bandastation/species/icons/unathi/tails.dmi'
-	icon_state = "unathi_smooth"
-	spine_key = NONE
-
-/datum/sprite_accessory/tails/lizard/unathi_dtiger
-	name = "Unathi Tiger"
-	icon = 'modular_bandastation/species/icons/unathi/tails.dmi'
-	icon_state = "unathi_dtiger"
-	spine_key = NONE
-
-/datum/sprite_accessory/tails/lizard/unathi_spikes
-	name = "Unathi Spikes"
-	icon = 'modular_bandastation/species/icons/unathi/tails.dmi'
-	icon_state = "unathi_spikes"
-	spine_key = NONE

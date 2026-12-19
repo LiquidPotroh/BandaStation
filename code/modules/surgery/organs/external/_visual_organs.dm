@@ -155,6 +155,8 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 		EXTERNAL_ADJACENT = BODY_ADJ_LAYER,
 		)
 	feature_key = FEATURE_FRILLS
+	/// Webbing follows the installed frills, including on a detached head.
+	var/webbing_color
 	offset_location = UPPER_BODY
 	color_source = ORGAN_COLOR_OVERRIDE
 
@@ -162,14 +164,30 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	return ..() && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
 
 /datum/bodypart_overlay/mutant/frills/override_color(obj/item/bodypart/bodypart_owner)
+	webbing_color = null
 	if(bodypart_owner.owner?.get_organ_by_type(/obj/item/organ/tail/fish/cerulean)) //if we are fish frills
 		return bodypart_owner.owner.dna.features[FEATURE_TAIL_FISH_COLOR]
 	if(bodypart_owner.owner?.dna?.species?.type == /datum/species/lizard)
+		webbing_color = bodypart_owner.owner.dna.features[FEATURE_UNATHI_FACIAL_DETAIL_COLOR]
 		return bodypart_owner.owner.dna.features[FEATURE_UNATHI_FRILLS_COLOR] || bodypart_owner.draw_color
 	return bodypart_owner.draw_color
 
+/datum/bodypart_overlay/mutant/frills/get_overlay(obj/item/bodypart/limb, layer_index, layer_real)
+	if(!icon_exists(sprite_datum.icon, build_icon_state(layer_index, limb)))
+		return list()
+	// The Paradise front mask is webbing, which stays under headgear with the base.
+	if(layer_index == EXTERNAL_FRONT && sprite_datum.icon == 'modular_bandastation/species/icons/unathi/facial.dmi')
+		layer_real = -BODY_ADJ_LAYER
+	return ..(limb, layer_index, layer_real)
+
+/datum/bodypart_overlay/mutant/frills/color_image(image/overlay, obj/item/bodypart/limb, layer_index)
+	..()
+	if(layer_index == EXTERNAL_FRONT && webbing_color)
+		overlay.color = dye_color || webbing_color
+
 /datum/bodypart_overlay/mutant/frills/icon_render_key(obj/item/bodypart/limb)
 	. = ..()
+	. += webbing_color
 	if(LAZYLEN(limb?.owner?.hair_masks))
 		. += jointext(limb.owner.hair_masks, ",")
 

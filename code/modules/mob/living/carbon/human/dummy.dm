@@ -157,7 +157,6 @@ INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 		target.dna.features[feature_key] = get_consistent_feature_entry(SSaccessories.feature_list[feature_key])
 	// Optional Unathi layers start empty, including on consistent screenshot dummies.
 	target.dna.features[FEATURE_UNATHI_CREST] = SPRITE_ACCESSORY_NONE
-	target.dna.features[FEATURE_UNATHI_FACIAL] = SPRITE_ACCESSORY_NONE
 	target.dna.features[FEATURE_UNATHI_MARKINGS] = SPRITE_ACCESSORY_NONE
 	target.dna.initialize_dna(newblood_type = get_blood_type(/datum/blood_type/human/o_minus), create_mutation_blocks = FALSE, randomize_features = FALSE)
 	// UF and UI are nondeterministic, even though the features are the same some blocks will randomize slightly

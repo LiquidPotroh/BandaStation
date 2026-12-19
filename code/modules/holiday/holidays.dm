@@ -365,7 +365,7 @@ GLOBAL_LIST_INIT(holiday_mail, list())
 
 //Draconic Day is celebrated on May 3rd, the date on which the Draconic language was merged (#26780)
 /datum/holiday/draconic_day
-	name = "День языка синтаунати"
+	name = "День языка синта'унати"
 	begin_month = MAY
 	begin_day = 3
 	holiday_mail = list(
@@ -377,7 +377,7 @@ GLOBAL_LIST_INIT(holiday_mail, list())
 	return "On this day, the Unathi celebrate their language with literature and other cultural works."
 
 /datum/holiday/draconic_day/get_station_name()
-	return pick("Синтаунати", "Literature", "Reading")
+	return pick("Синта'унати", "Literature", "Reading")
 
 /datum/holiday/firefighter
 	name = "Firefighter's Day"

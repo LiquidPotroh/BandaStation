@@ -381,6 +381,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		savefile.set_entry("default_slot", default_slot)
 		return FALSE
 
+	// Slots saved while Unathi facial accessories had their own selector.
+	if(save_data["feature_unathi_facial"])
+		merge_unathi_frills(save_data)
+
 	// BANDASTATION EDIT START - Defaults must never read dependent values from the previous character slot
 	for (var/datum/preference/preference as anything in get_preferences_in_priority_order())
 		if (preference.savefile_identifier != PREFERENCE_CHARACTER)

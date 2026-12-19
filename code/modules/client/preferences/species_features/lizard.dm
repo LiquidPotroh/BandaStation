@@ -58,7 +58,7 @@
 	savefile_key = "feature_lizard_frills"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
-	main_feature_name = "Воротник"
+	main_feature_name = "Отростки морды"
 	should_generate_icons = TRUE
 	relevant_organ = /obj/item/organ/frills
 

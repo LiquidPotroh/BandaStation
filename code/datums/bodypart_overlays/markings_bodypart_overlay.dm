@@ -84,8 +84,15 @@
 /datum/bodypart_overlay/simple/body_marking/lizard/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
 	return ..() && icon_exists(icon, marking_state(bodypart_owner))
 
+/// Hands render above sleeves. Keep the arm pattern under clothing and the hand pattern under gloves.
+/datum/bodypart_overlay/simple/body_marking/lizard/get_all_overlays(obj/item/bodypart/limb)
+	. = ..()
+	if(limb.aux_zone && icon_exists(icon, "[icon_state]_[limb.aux_zone]"))
+		. += get_overlay(limb, limb.aux_zone, -HAND_MARKINGS_LAYER)
+
 /datum/bodypart_overlay/simple/body_marking/lizard/get_image(obj/item/bodypart/limb, layer_index, layer_real)
-	return mutable_appearance(icon, marking_state(limb), layer = layer_real)
+	var/state = layer_index ? "[icon_state]_[layer_index]" : marking_state(limb)
+	return mutable_appearance(icon, state, layer = layer_real)
 
 /datum/bodypart_overlay/simple/body_marking/lizard/color_image(image/overlay, obj/item/bodypart/limb, layer_index)
 	overlay.color = draw_color || limb.draw_color

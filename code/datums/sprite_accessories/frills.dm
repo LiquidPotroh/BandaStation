@@ -3,12 +3,15 @@
 
 /datum/sprite_accessory/frills/simple
 	name = "Simple"
-	icon_state = "simple"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
+	icon_state = "longfrills_webbed"
 
 /datum/sprite_accessory/frills/short
 	name = "Short"
-	icon_state = "short"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
+	icon_state = "shortfrills_webbed"
 
 /datum/sprite_accessory/frills/aquatic
 	name = "Aquatic"
-	icon_state = "aqua"
+	icon = 'modular_bandastation/species/icons/unathi/facial.dmi'
+	icon_state = "aquaticfrills_webbed"

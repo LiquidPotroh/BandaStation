@@ -28,17 +28,29 @@
 	for(var/key in legacy)
 		var/datum/preference/entry = GLOB.preference_entries_by_key[key]
 		TEST_ASSERT_EQUAL(entry.serialize(preferences.read_preference(entry.type)), legacy[key], "Legacy selection [key] changed on load.")
-	for(var/key in list("feature_unathi_crest", "feature_unathi_facial", "feature_unathi_markings"))
+	for(var/key in list("feature_unathi_crest", "feature_unathi_markings"))
 		var/datum/preference/entry = GLOB.preference_entries_by_key[key]
 		TEST_ASSERT_EQUAL(preferences.read_preference(entry.type), SPRITE_ACCESSORY_NONE, "An old character acquired a new layer.")
 	for(var/key in list(FEATURE_UNATHI_HORNS_COLOR, FEATURE_UNATHI_FRILLS_COLOR, FEATURE_UNATHI_BODY_COLOR))
 		var/datum/preference/entry = GLOB.preference_entries_by_key[key]
 		TEST_ASSERT_EQUAL(preferences.read_preference(entry.type), legacy["feature_mcolor"], "An old character lost its inherited colour.")
 
+	TEST_ASSERT_NULL(GLOB.preference_entries_by_key["feature_unathi_facial"], "Duplicate facial accessory selector.")
+	saved["feature_unathi_facial"] = "Long Webbed Frills"
+	TEST_ASSERT(preferences.load_character(), "Could not load a slot with two previous selectors.")
+	TEST_ASSERT_EQUAL(preferences.read_preference(/datum/preference/choiced/species_feature/lizard_frills), "Cobrahood", "A legacy collar was overwritten.")
+	saved["feature_unathi_facial"] = "Long Webbed Frills"
+	saved["unathi_facial_color"] = "#889955"
+	saved["feature_lizard_frills"] = SPRITE_ACCESSORY_NONE
+	TEST_ASSERT(preferences.load_character(), "Could not import an old facial choice.")
+	TEST_ASSERT_EQUAL(preferences.read_preference(/datum/preference/choiced/species_feature/lizard_frills), "Simple", "Lost the matching Paradise frill.")
+	TEST_ASSERT_EQUAL(preferences.read_preference(/datum/preference/color/unathi/frills), "#889955", "Lost the frill colour.")
+	TEST_ASSERT_NULL(saved["feature_unathi_facial"], "The obsolete selector may reappear after choosing None.")
+
 	var/list/changes = list(
 		"feature_mcolor" = "#000000",
 		"feature_unathi_crest" = "Cobra Hood",
-		"feature_unathi_facial" = "Long Webbed Frills",
+		"feature_lizard_frills" = "Side Frills",
 		"feature_unathi_markings" = "Tiger Head and Face",
 		"feature_lizard_body_markings" = "Unathi Banded",
 		FEATURE_UNATHI_HORNS_COLOR = "#223344",
@@ -47,7 +59,6 @@
 		FEATURE_UNATHI_MARKINGS_COLOR = "#556677",
 		FEATURE_UNATHI_CREST_COLOR = "#667788",
 		FEATURE_UNATHI_CREST_DETAIL_COLOR = "#778899",
-		FEATURE_UNATHI_FACIAL_COLOR = "#889955",
 		FEATURE_UNATHI_FACIAL_DETAIL_COLOR = "#998855",
 	)
 	for(var/key in changes)
@@ -92,7 +103,8 @@
 	language.cached_values = list("Random", /datum/language/draconic::name)
 	var/list/old_slot = list("language" = "Draconic")
 	var/value = language.read(old_slot)
-	TEST_ASSERT_EQUAL(value, "Синтаунати", "A legacy Bilingual slot fell back to Random.")
+	TEST_ASSERT_EQUAL(language.deserialize("Синтаунати"), value, "A test slot lost its Bilingual selection.")
+	TEST_ASSERT_EQUAL(value, "Синта'унати", "A legacy Bilingual slot fell back to Random.")
 	TEST_ASSERT_EQUAL(GLOB.language_types_by_name[value], /datum/language/draconic, "The new name does not resolve to the original language.")
 	TEST_ASSERT(language.write(old_slot, value), "Could not save the new language name.")
 	TEST_ASSERT_EQUAL(language.read(old_slot), value, "The new language name did not survive reloading.")
@@ -118,9 +130,9 @@
 	qdel(tail)
 	TEST_ASSERT(!get_available_emote(unathi, "whip") && !get_available_emote(unathi, "whip_l"), "A missing tail could strike the floor.")
 
-/// Catch missing masks and incomplete wag animations at the accessory registry boundary.
+/// Check the combined frill catalogue and the original Primera tail choices.
 /datum/unit_test/unathi_sprites/Run()
-	for(var/feature in list(FEATURE_UNATHI_CREST, FEATURE_UNATHI_FACIAL, FEATURE_UNATHI_MARKINGS))
+	for(var/feature in list(FEATURE_UNATHI_CREST, FEATURE_UNATHI_MARKINGS))
 		var/list/choices = SSaccessories.feature_list[feature]
 		TEST_ASSERT(SPRITE_ACCESSORY_NONE in choices, "No blank choice for [feature].")
 		for(var/choice in choices)
@@ -128,9 +140,42 @@
 			if(accessory.icon_state == SPRITE_ACCESSORY_NONE)
 				continue
 			TEST_ASSERT(icon_exists(accessory.icon, "[accessory.icon_state]_head"), "Missing [feature] sprite for [choice].")
-	for(var/choice in list("Unathi Smooth", "Unathi Tiger", "Unathi Spikes"))
-		var/datum/sprite_accessory/tail = SSaccessories.feature_list[FEATURE_TAIL_LIZARD][choice]
-		TEST_ASSERT_NOTNULL(tail, "Missing [choice] tail.")
-		for(var/layer in list(EXTERNAL_FRONT, EXTERNAL_BEHIND))
-			TEST_ASSERT(icon_exists(tail.icon, "m_tail_lizard_[tail.icon_state]_[layer]"), "Missing resting [choice] layer.")
-			TEST_ASSERT(icon_exists(tail.icon, "m_tail_lizard_wagging_[tail.icon_state]_[layer]"), "Missing wagging [choice] layer.")
+	var/list/frills = SSaccessories.feature_list[FEATURE_FRILLS]
+	var/list/seen = list()
+	for(var/choice in frills)
+		if(choice == SPRITE_ACCESSORY_NONE)
+			continue
+		var/datum/sprite_accessory/frill = frills[choice]
+		var/state = "m_frills_[frill.icon_state]_ADJ"
+		TEST_ASSERT(icon_exists(frill.icon, state), "Missing [choice] frills.")
+		TEST_ASSERT(!(state in seen), "Duplicate frill [choice].")
+		seen += state
+	for(var/choice in list("Simple", "Short", "Aquatic", "Big", "Neck", "Neck Full"))
+		var/datum/sprite_accessory/frill = frills[choice]
+		TEST_ASSERT_NOTNULL(frill, "Lost legacy [choice] frills.")
+		TEST_ASSERT_EQUAL(frill.icon, 'modular_bandastation/species/icons/unathi/facial.dmi', "Missing Paradise sprite for [choice].")
+		TEST_ASSERT(icon_exists(frill.icon, "m_frills_[frill.icon_state]_FRONT"), "Missing [choice] webbing.")
+	var/datum/preference/choiced/species_feature/lizard_tail/tail = GLOB.preference_entries_by_key["feature_lizard_tail"]
+	var/list/replacements = list("Unathi Smooth" = "Smooth", "Unathi Tiger" = "Dark Tiger", "Unathi Spikes" = "Spikes")
+	for(var/choice in replacements)
+		TEST_ASSERT(!(choice in tail.get_choices()), "Duplicate tail [choice] is selectable.")
+		TEST_ASSERT_EQUAL(tail.deserialize(choice), replacements[choice], "No fallback for [choice].")
+
+/// Verify that each hand is drawn above its base sprite, without moving the sleeve pattern above clothing.
+/datum/unit_test/unathi_hand_markings/Run()
+	var/mob/living/carbon/human/dummy/consistent/unathi = allocate(/mob/living/carbon/human/dummy/consistent)
+	unathi.dna.features[FEATURE_LIZARD_MARKINGS] = "Unathi Points"
+	unathi.dna.features[FEATURE_UNATHI_BODY_COLOR] = "#ee8877"
+	unathi.set_species(/datum/species/lizard)
+	for(var/zone in list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM))
+		var/obj/item/bodypart/arm/arm = unathi.get_bodypart(zone)
+		var/datum/bodypart_overlay/simple/body_marking/lizard/marking = locate() in arm.bodypart_overlays
+		TEST_ASSERT_NOTNULL(marking, "Missing marking on [zone].")
+		var/arm_visible = FALSE
+		var/hand_visible = FALSE
+		for(var/image/part as anything in marking.get_all_overlays(arm))
+			if(part.icon_state == "unathi_points_[zone]" && part.layer == -BODY_ADJ_LAYER)
+				arm_visible = TRUE
+			if(part.icon_state == "unathi_points_[arm.aux_zone]" && part.layer > -arm.aux_layer && part.layer < -GLOVES_LAYER)
+				hand_visible = TRUE
+		TEST_ASSERT(arm_visible && hand_visible, "Incorrect hand or sleeve layer on [zone].")

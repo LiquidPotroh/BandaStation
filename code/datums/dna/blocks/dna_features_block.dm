@@ -338,9 +338,6 @@
 /datum/dna_block/feature/accessory/unathi_crest
 	feature_key = FEATURE_UNATHI_CREST
 
-/datum/dna_block/feature/accessory/unathi_facial
-	feature_key = FEATURE_UNATHI_FACIAL
-
 /datum/dna_block/feature/accessory/unathi_markings
 	feature_key = FEATURE_UNATHI_MARKINGS
 
@@ -367,10 +364,6 @@
 /datum/dna_block/feature/unathi_crest_detail_color
 	parent_type = /datum/dna_block/feature/mutant_color
 	feature_key = FEATURE_UNATHI_CREST_DETAIL_COLOR
-
-/datum/dna_block/feature/unathi_facial_color
-	parent_type = /datum/dna_block/feature/mutant_color
-	feature_key = FEATURE_UNATHI_FACIAL_COLOR
 
 /datum/dna_block/feature/unathi_facial_detail_color
 	parent_type = /datum/dna_block/feature/mutant_color

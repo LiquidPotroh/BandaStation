@@ -1,5 +1,5 @@
 /datum/language/draconic
-	name = "Синтаунати"
+	name = "Синта'унати"
 	desc = "Общий язык унатхов, состоящий из шипящих и дребезжащих звуков."
 	key = "o"
 	flags = LANGUAGE_TONGUELESS_SPEECH

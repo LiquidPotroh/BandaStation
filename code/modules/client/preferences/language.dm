@@ -7,7 +7,7 @@
 
 /// Bilingual stores the displayed language name in existing character slots.
 /datum/preference/choiced/language/deserialize(input, datum/preferences/preferences)
-	if(input == "Draconic")
+	if(input == "Draconic" || input == "Синтаунати")
 		input = /datum/language/draconic::name
 	return ..(input, preferences)
 

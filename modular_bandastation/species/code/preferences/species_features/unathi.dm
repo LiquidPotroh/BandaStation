@@ -22,11 +22,6 @@
 	main_feature_name = "Отростки головы"
 	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/crest
 
-/datum/preference/choiced/species_feature/unathi/facial
-	savefile_key = "feature_unathi_facial"
-	main_feature_name = "Отростки морды"
-	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/facial
-
 /datum/preference/choiced/species_feature/unathi/markings
 	savefile_key = "feature_unathi_markings"
 	main_feature_name = "Метки на голове"
@@ -65,10 +60,6 @@
 	savefile_key = FEATURE_UNATHI_CREST_COLOR
 	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/crest
 
-/datum/preference/color/unathi/facial
-	savefile_key = FEATURE_UNATHI_FACIAL_COLOR
-	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/facial
-
 /datum/preference/color/unathi/markings
 	savefile_key = FEATURE_UNATHI_MARKINGS_COLOR
 	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/markings
@@ -92,5 +83,39 @@
 
 /datum/preference/color/unathi/facial_detail
 	savefile_key = FEATURE_UNATHI_FACIAL_DETAIL_COLOR
-	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/facial/detail
+	relevant_organ = /obj/item/organ/frills
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
+
+/// Map selections saved during testing to the matching Primera tails.
+/datum/preference/choiced/species_feature/lizard_tail/deserialize(input, datum/preferences/preferences)
+	switch(input)
+		if("Unathi Smooth")
+			input = /datum/sprite_accessory/tails/lizard/smooth::name
+		if("Unathi Tiger")
+			input = /datum/sprite_accessory/tails/lizard/dtiger::name
+		if("Unathi Spikes")
+			input = /datum/sprite_accessory/tails/lizard/spikes::name
+	return ..(input, preferences)
+
+/// Prefer an existing Primera selection if a test slot has both layers. Consume the old
+/// selector once so explicitly choosing None later cannot bring the discarded layer back.
+/datum/preferences/proc/merge_unathi_frills(list/save_data)
+	var/facial = save_data["feature_unathi_facial"]
+	save_data -= "feature_unathi_facial"
+	if(!istext(facial) || facial == SPRITE_ACCESSORY_NONE)
+		return
+	if(save_data["feature_lizard_frills"] && save_data["feature_lizard_frills"] != SPRITE_ACCESSORY_NONE)
+		return
+	var/static/list/aliases = list(
+		"Long Webbed Frills" = /datum/sprite_accessory/frills/simple::name,
+		"Short Webbed Frills" = /datum/sprite_accessory/frills/short::name,
+		"Aquatic Webbed Frills" = /datum/sprite_accessory/frills/aquatic::name,
+		"Big Webbed Frills" = /datum/sprite_accessory/frills/big::name,
+		"Neck Frills" = /datum/sprite_accessory/frills/neck::name,
+		"Full Neck Frills" = /datum/sprite_accessory/frills/neckfull::name,
+	)
+	var/selection = aliases[facial] || facial
+	if(selection in SSaccessories.feature_list[FEATURE_FRILLS])
+		save_data["feature_lizard_frills"] = selection
+		if(save_data["unathi_facial_color"])
+			save_data[FEATURE_UNATHI_FRILLS_COLOR] = save_data["unathi_facial_color"]
