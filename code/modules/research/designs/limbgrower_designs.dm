@@ -265,7 +265,7 @@
 
 /datum/design/limb_disk/lizard
 	name = "Lizard Organ Design Disk"
-	desc = "Contains designs for an Unathi tongue and tail for the limbgrower."
+	desc = "Contains designs for unathi organs for the limbgrower - Unathi tongue and tail."
 	build_path = /obj/item/disk/design_disk/limbs/lizard
 
 /obj/item/disk/design_disk/limbs/plasmaman

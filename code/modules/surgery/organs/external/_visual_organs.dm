@@ -101,7 +101,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 ///The horns of a lizard!
 /obj/item/organ/horns
 	name = "horns"
-	desc = "Why do Unathi even have horns? Well, this one obviously doesn't."
+	desc = "Why do unathi even have horns? Well, this one obviously doesn't."
 	icon_state = "horns"
 
 	zone = BODY_ZONE_HEAD
@@ -213,7 +213,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 
 ///Guess what part of the lizard this is?
 /obj/item/organ/snout
-	name = "Unathi snout"
+	name = "unathi snout"
 	desc = "Take a closer look at that snout!"
 	icon_state = "snout"
 
