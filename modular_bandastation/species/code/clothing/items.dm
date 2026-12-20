@@ -8,7 +8,7 @@
 	return (supports_variations_flags & DIGITIGRADE_VARIATIONS) || !isnull(digitigrade_worn_icon_species?[wearer.dna?.species?.id])
 
 /// Returns a fitted sprite only when it contains the requested worn state.
-/obj/item/proc/get_species_worn_icon(species_id, state, slot_id = NONE, bodyshape = NONE)
+/obj/item/proc/get_species_worn_icon(species_id, state, slot_id = NONE, bodyshape = NONE, sharp_snout = FALSE)
 	state ||= get_worn_icon_state(slot_id)
 	if(bodyshape & BODYSHAPE_DIGITIGRADE)
 		var/digitigrade_icon = digitigrade_worn_icon_species?[species_id]
@@ -22,6 +22,8 @@
 			species_icon = 'icons/bandastation/mob/species/resomi/clothing/belt_mirror.dmi'
 		else if(worn_icon != 'icons/mob/clothing/back.dmi' && worn_icon != 'icons/mob/clothing/belt.dmi')
 			species_icon = null
+	if(!species_icon && species_id == SPECIES_LIZARD)
+		return get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
 	if(!species_icon && species_id != SPECIES_RESOMI)
 		return null
 	if(species_id == SPECIES_DRASK && (greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32))
@@ -118,6 +120,46 @@
 		if(supplement && icon_exists(supplement, state))
 			return supplement
 	return null
+
+/// Use only reviewed Paradise states of the actual Primera worn source, not a matching name in an unrelated sheet.
+/obj/item/proc/get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
+	if(greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32)
+		return null
+	// These donor sprites are not fitted to Primera's digitigrade leg templates.
+	if((bodyshape & BODYSHAPE_DIGITIGRADE) && (slot_id == ITEM_SLOT_FEET || slot_id == ITEM_SLOT_ICLOTHING))
+		return null
+	var/source_icon = worn_icon || get_default_icon_by_slot(slot_id)
+	if(istype(src, /obj/item/mod/module))
+		var/obj/item/mod/module/module = src
+		source_icon = module.overlay_icon_file
+	if(source_icon == 'icons/mob/clothing/mask.dmi' && sharp_snout)
+		var/sharp_icon = 'modular_bandastation/species/icons/unathi/clothing/mask_sharp.dmi'
+		if(icon_exists(sharp_icon, state))
+			return sharp_icon
+	var/static/list/fitted_icons = list(
+		'icons/mob/clothing/feet.dmi' = 'modular_bandastation/species/icons/unathi/clothing/feet.dmi',
+		'icons/mob/clothing/head/costume.dmi' = 'modular_bandastation/species/icons/unathi/clothing/head_costume.dmi',
+		'icons/mob/clothing/head/helmet.dmi' = 'modular_bandastation/species/icons/unathi/clothing/head_helmet.dmi',
+		'icons/mob/clothing/head/utility.dmi' = 'modular_bandastation/species/icons/unathi/clothing/head_utility.dmi',
+		'icons/mob/clothing/mask.dmi' = 'modular_bandastation/species/icons/unathi/clothing/mask.dmi',
+		'icons/mob/clothing/modsuit/mod_clothing.dmi' = 'modular_bandastation/species/icons/unathi/clothing/modsuit_mod_clothing.dmi',
+		'icons/mob/clothing/modsuit/mod_modules.dmi' = 'modular_bandastation/species/icons/unathi/clothing/modsuit_mod_modules.dmi',
+		'icons/mob/clothing/suits/armor.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_armor.dmi',
+		'icons/mob/clothing/suits/chaplain.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_chaplain.dmi',
+		'icons/mob/clothing/suits/costume.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_costume.dmi',
+		'icons/mob/clothing/suits/jacket.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_jacket.dmi',
+		'icons/mob/clothing/suits/utility.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_utility.dmi',
+		'icons/mob/clothing/suits/wizard.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_wizard.dmi',
+		'icons/mob/clothing/under/costume.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_costume.dmi',
+		'icons/mob/clothing/under/misc.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_misc.dmi',
+		'icons/mob/clothing/under/security.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_security.dmi',
+		'icons/mob/clothing/under/shorts_pants_shirts.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_shorts_pants_shirts.dmi',
+	)
+	var/fitted_icon = fitted_icons[source_icon]
+	if(icon_exists(fitted_icon, state))
+		return fitted_icon
+	return null
+
 
 /obj/item/clothing/head/mod
 	worn_icon_species = list(

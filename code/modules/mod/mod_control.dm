@@ -847,5 +847,10 @@
 	var/head_species = wearer?.get_bodypart(BODY_ZONE_HEAD)?.limb_id
 	if(istype(theme, /datum/mod_theme/expedition) || (head_species in list(SPECIES_RESOMI, SPECIES_VULPKANIN, SPECIES_TAJARAN, SPECIES_MOTH, SPECIES_LIZARD)))
 		var/obj/item/helmet = get_part_from_slot(ITEM_SLOT_HEAD)
-		visor_icon = helmet?.get_species_worn_icon(head_species, visor_state, ITEM_SLOT_HEAD) || worn_icon
+		var/fitted_visor = helmet?.get_species_worn_icon(head_species, visor_state, ITEM_SLOT_HEAD)
+		// A fitted visor must not be drawn over a differently shaped, unported helmet.
+		if(fitted_visor == 'modular_bandastation/species/icons/unathi/clothing/modsuit_mod_clothing.dmi')
+			if(helmet.get_species_worn_icon(head_species, helmet.get_worn_icon_state(ITEM_SLOT_HEAD), ITEM_SLOT_HEAD) != fitted_visor)
+				fitted_visor = null
+		visor_icon = fitted_visor || worn_icon
 	return mutable_appearance(visor_icon, visor_state, layer = standing.layer + 0.1)
