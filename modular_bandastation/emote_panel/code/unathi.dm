@@ -10,6 +10,10 @@
 				'modular_bandastation/emote_panel/audio/unathi/f_u_scream2.ogg',
 			),
 		),
+		/datum/emote/living/laugh::key = list(
+			MALE = 'modular_bandastation/emote_panel/audio/unathi/laugh_male_1.ogg',
+			FEMALE = 'modular_bandastation/emote_panel/audio/unathi/laugh_female_1.ogg',
+		),
 		/datum/emote/living/sneeze::key = list(
 			MALE = 'modular_bandastation/emote_panel/audio/unathi/m_u_sneeze.ogg',
 			FEMALE = 'modular_bandastation/emote_panel/audio/unathi/f_u_sneeze.ogg',
