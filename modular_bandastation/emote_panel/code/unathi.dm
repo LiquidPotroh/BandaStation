@@ -38,6 +38,33 @@
 		),
 	)
 
+/obj/item/organ/tongue/lizard/on_mob_insert(mob/living/carbon/receiver, special, movement_flags)
+	. = ..()
+	RegisterSignal(receiver, COMSIG_LIVING_SEND_SPEECH, PROC_REF(play_unathi_speech_sound))
+
+/obj/item/organ/tongue/lizard/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
+	UnregisterSignal(organ_owner, COMSIG_LIVING_SEND_SPEECH)
+	return ..()
+
+/obj/item/organ/tongue/lizard/proc/play_unathi_speech_sound(mob/living/speaker, list/listeners, list/message_mods, message_range, atom/speech_origin)
+	SIGNAL_HANDLER
+	if(speaker != speech_origin || message_range <= WHISPER_RANGE || message_range == INFINITY)
+		return
+	if(message_mods?[WHISPER_MODE] || message_mods?[MODE_CUSTOM_SAY_ERASE_INPUT] || HAS_TRAIT(speaker, TRAIT_SIGN_LANG) || HAS_TRAIT(speaker, TRAIT_UNKNOWN_VOICE))
+		return
+	if(!length(listeners) || !prob(33))
+		return
+	var/turf/source_turf = get_turf(speaker)
+	if(!source_turf)
+		return
+	var/sound/blip = sound(pick(
+		'modular_bandastation/emote_panel/audio/unathi/unathitalk.mp3',
+		'modular_bandastation/emote_panel/audio/unathi/unathitalk2.mp3',
+		'modular_bandastation/emote_panel/audio/unathi/unathitalk4.mp3',
+	))
+	for(var/mob/listener in listeners)
+		listener.playsound_local(source_turf, vol = 30, sound_to_use = blip, max_distance = message_range, volume_preference = /datum/preference/numeric/volume/sound_tts_volume)
+
 /// Paradise SS220 Unathi emotes. The common hiss and roar keep their own commands.
 /datum/emote/living/carbon/human/unathi
 	abstract_type = /datum/emote/living/carbon/human/unathi

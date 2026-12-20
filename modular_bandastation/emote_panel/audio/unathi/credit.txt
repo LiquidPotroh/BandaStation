@@ -13,3 +13,9 @@ Source revision: https://github.com/SpaceStation220/Primera/tree/77342328312ce41
 Adaptations use timing changes, dynamic pitch, spectral cross-synthesis, filtering and breath synthesis.
 
 License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+unathitalk.mp3, unathitalk2.mp3, unathitalk4.mp3
+Original Paradise SS220 speech sounds (unmodified, CC BY-SA 3.0):
+https://github.com/ss220-space/Paradise/blob/b3b59ff2f7de355abdb6caf87af94462e21490bb/sound/voice/unathitalk.mp3
+https://github.com/ss220-space/Paradise/blob/b3b59ff2f7de355abdb6caf87af94462e21490bb/sound/voice/unathitalk2.mp3
+https://github.com/ss220-space/Paradise/blob/b3b59ff2f7de355abdb6caf87af94462e21490bb/sound/voice/unathitalk4.mp3
