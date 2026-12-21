@@ -567,3 +567,26 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 #undef SAVE_DATA_OBSOLETE
 #undef IS_DATA_OBSOLETE
 #undef SHOULD_UPDATE_DATA
+
+/// Prefer an existing Primera selection if a test slot has both layers. Consume the old
+/// selector once so explicitly choosing None later cannot bring the discarded layer back.
+/datum/preferences/proc/merge_unathi_frills(list/save_data)
+	var/facial = save_data["feature_unathi_facial"]
+	save_data -= "feature_unathi_facial"
+	if(!istext(facial) || facial == SPRITE_ACCESSORY_NONE)
+		return
+	if(save_data["feature_lizard_frills"] && save_data["feature_lizard_frills"] != SPRITE_ACCESSORY_NONE)
+		return
+	var/static/list/aliases = list(
+		"Long Webbed Frills" = /datum/sprite_accessory/frills/simple::name,
+		"Short Webbed Frills" = /datum/sprite_accessory/frills/short::name,
+		"Aquatic Webbed Frills" = /datum/sprite_accessory/frills/aquatic::name,
+		"Big Webbed Frills" = /datum/sprite_accessory/frills/big::name,
+		"Neck Frills" = /datum/sprite_accessory/frills/neck::name,
+		"Full Neck Frills" = /datum/sprite_accessory/frills/neckfull::name,
+	)
+	var/selection = aliases[facial] || facial
+	if(selection in SSaccessories.feature_list[FEATURE_FRILLS])
+		save_data["feature_lizard_frills"] = selection
+		if(save_data["unathi_facial_color"])
+			save_data[FEATURE_UNATHI_FRILLS_COLOR] = save_data["unathi_facial_color"]

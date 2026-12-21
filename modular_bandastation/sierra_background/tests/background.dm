@@ -110,7 +110,7 @@
 
 	mock_client.donator_level = DONATOR_TIER_4
 	TEST_ASSERT(preferences.update_preference(species_preference, SPECIES_LIZARD), "Tier 4 could not choose a free species.")
-	TEST_ASSERT_EQUAL(preferences.read_preference(species_preference.type), /datum/species/lizard, "The free species was not effective.")
+	TEST_ASSERT_EQUAL(preferences.read_preference(species_preference.type), /datum/species/unathi, "The free species was not effective.")
 
 /datum/unit_test/donor_job_assigned_profile
 	parent_type = /datum/unit_test/sierra_background_fixture
@@ -243,7 +243,7 @@
 /datum/unit_test/sierra_background_defaults/Run()
 	var/datum/preferences/preferences = make_preferences()
 	var/list/preference_types = background_types()
-	var/list/species_types = list(/datum/species/human, /datum/species/human/felinid, /datum/species/skrell, /datum/species/lizard, /datum/species/tajaran, /datum/species/vulpkanin, /datum/species/moth, /datum/species/plasmaman, /datum/species/ethereal)
+	var/list/species_types = list(/datum/species/human, /datum/species/human/felinid, /datum/species/skrell, /datum/species/unathi, /datum/species/tajaran, /datum/species/vulpkanin, /datum/species/moth, /datum/species/plasmaman, /datum/species/ethereal)
 	for(var/species_id in GLOB.species_list)
 		species_types |= GLOB.species_list[species_id]
 	var/list/native_cultures = list(

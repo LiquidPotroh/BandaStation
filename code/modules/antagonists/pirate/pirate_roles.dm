@@ -85,7 +85,7 @@
 	icon = 'icons/obj/machines/sleeper.dmi'
 	icon_state = "sleeper"
 	prompt_name = "серебрянная чешуя"
-	mob_species = /datum/species/lizard/silverscale
+	mob_species = /datum/species/unathi/silverscale
 	outfit = /datum/outfit/pirate/silverscale
 	rank = "Знатного рода"
 	allow_custom_character = NONE

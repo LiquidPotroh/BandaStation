@@ -202,6 +202,44 @@
 	liked_foodtypes = GORE | MEAT | SEAFOOD | NUTS | BUGS
 	disliked_foodtypes = GRAIN | DAIRY | CLOTH | GROSS
 	voice_filter = @{"[0:a] asplit [out0][out2]; [out0] asetrate=%SAMPLE_RATE%*0.9,aresample=%SAMPLE_RATE%,atempo=1/0.9,aformat=channel_layouts=mono,volume=0.2 [p0]; [out2] asetrate=%SAMPLE_RATE%*1.1,aresample=%SAMPLE_RATE%,atempo=1/1.1,aformat=channel_layouts=mono,volume=0.2[p2]; [p0][0][p2] amix=inputs=3"}
+	emote_sounds = list(
+		/datum/emote/living/scream::key = list(
+			MALE = list(
+				'sound/mobs/humanoids/unathi/m_u_scream.ogg',
+				'sound/mobs/humanoids/unathi/m_u_scream2.ogg',
+			),
+			FEMALE = list(
+				'sound/mobs/humanoids/unathi/f_u_scream.ogg',
+				'sound/mobs/humanoids/unathi/f_u_scream2.ogg',
+			),
+		),
+		/datum/emote/living/laugh::key = list(
+			MALE = 'sound/mobs/humanoids/unathi/laugh_male_1.ogg',
+			FEMALE = 'sound/mobs/humanoids/unathi/laugh_female_1.ogg',
+		),
+		/datum/emote/living/sneeze::key = list(
+			MALE = 'sound/mobs/humanoids/unathi/m_u_sneeze.ogg',
+			FEMALE = 'sound/mobs/humanoids/unathi/f_u_sneeze.ogg',
+		),
+		/datum/emote/living/carbon/hiss::key = 'sound/mobs/humanoids/lizard/lizard_hiss.ogg',
+		/datum/emote/living/deathgasp::key = 'sound/mobs/humanoids/lizard/deathsound.ogg',
+		/datum/emote/living/carbon/cry::key = list(
+			FEMALE = list(
+				'sound/mobs/humanoids/human/cry/female_cry1.ogg',
+				'sound/mobs/humanoids/human/cry/female_cry2.ogg',
+				'modular_bandastation/emote_panel/audio/human/female/cry_female_1.ogg',
+				'modular_bandastation/emote_panel/audio/human/female/cry_female_2.ogg',
+				'modular_bandastation/emote_panel/audio/human/female/cry_female_3.ogg',
+			),
+			MALE = list(
+				'sound/mobs/humanoids/human/cry/male_cry1.ogg',
+				'sound/mobs/humanoids/human/cry/male_cry2.ogg',
+				'sound/mobs/humanoids/human/cry/male_cry3.ogg',
+				'modular_bandastation/emote_panel/audio/human/male/cry_male_1.ogg',
+				'modular_bandastation/emote_panel/audio/human/male/cry_male_2.ogg',
+			),
+		),
+	)
 	var/static/list/speech_replacements = list(
 		new /regex("s+", "g") = "sss",
 		new /regex("S+", "g") = "SSS",
@@ -220,6 +258,38 @@
 /obj/item/organ/tongue/lizard/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/speechmod, replacements = speech_replacements, should_modify_speech = CALLBACK(src, PROC_REF(should_modify_speech)))
+
+/obj/item/organ/tongue/lizard/on_mob_insert(mob/living/carbon/receiver, special, movement_flags)
+	. = ..()
+	RegisterSignal(receiver, COMSIG_LIVING_SEND_SPEECH, PROC_REF(play_unathi_speech_sound))
+
+/obj/item/organ/tongue/lizard/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
+	UnregisterSignal(organ_owner, COMSIG_LIVING_SEND_SPEECH)
+	return ..()
+
+/obj/item/organ/tongue/lizard/proc/play_unathi_speech_sound(mob/living/speaker, list/listeners, list/message_mods, message_range, atom/speech_origin)
+	SIGNAL_HANDLER
+	if(speaker != speech_origin || message_range <= WHISPER_RANGE || message_range == INFINITY)
+		return
+	if(message_mods?[WHISPER_MODE] || message_mods?[MODE_CUSTOM_SAY_ERASE_INPUT] || HAS_TRAIT(speaker, TRAIT_SIGN_LANG) || HAS_TRAIT(speaker, TRAIT_UNKNOWN_VOICE))
+		return
+	if(!length(listeners) || !prob(33))
+		return
+	var/turf/source_turf = get_turf(speaker)
+	if(!source_turf)
+		return
+	var/sound/blip
+	for(var/mob/listener in listeners)
+		if(!listener.client)
+			continue
+		// Use one sample per utterance, only allocating it if a player can receive sound.
+		if(!blip)
+			blip = sound(pick(
+				'sound/mobs/humanoids/unathi/unathitalk.mp3',
+				'sound/mobs/humanoids/unathi/unathitalk2.mp3',
+				'sound/mobs/humanoids/unathi/unathitalk4.mp3',
+			))
+		listener.playsound_local(source_turf, vol = 30, sound_to_use = blip, max_distance = message_range, volume_preference = /datum/preference/numeric/volume/sound_tts_volume)
 
 /obj/item/organ/tongue/lizard/silver
 	name = "silver tongue"

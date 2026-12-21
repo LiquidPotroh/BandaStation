@@ -352,7 +352,7 @@ Possible keywords :
 Job titles / Assigned roles (ghost spawners for example) : Assistant , Captain , Ash Walker
 Mob types : /mob/living/basic/carp
 Antagonist types : /datum/antagonist/highlander
-Species types : /datum/species/lizard
+Species types : /datum/species/unathi
 special keywords defined in _DEFINES/admin.dm
 
 Example config:
@@ -374,6 +374,11 @@ Example config:
 			DelayedMessageAdmins("JSON parsing failure for policy.json {[json_path]}")
 		else
 			policy = parsed
+			// Existing policy files may still use the former Unathi species paths.
+			for(var/old_path in list("/datum/species/lizard", "/datum/species/lizard/ashwalker", "/datum/species/lizard/silverscale"))
+				var/new_path = replacetext(old_path, "/datum/species/lizard", "/datum/species/unathi")
+				if((old_path in policy) && !(new_path in policy))
+					policy[new_path] = policy[old_path]
 
 /datum/controller/configuration/proc/loadmaplist(filename)
 	log_config("Loading config file [filename]...")

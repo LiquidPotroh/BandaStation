@@ -236,7 +236,7 @@
 /// Native organs and biology must not add burden or bypass the shared episode lifecycle.
 /datum/unit_test/cyberpsychosis_species/Run()
 	var/list/species_types = list(
-		/datum/species/human, /datum/species/human/felinid, /datum/species/lizard,
+		/datum/species/human, /datum/species/human/felinid, /datum/species/unathi,
 		/datum/species/moth, /datum/species/vox, /datum/species/ipc,
 		/datum/species/vulpkanin, /datum/species/tajaran, /datum/species/skrell,
 		/datum/species/resomi, /datum/species/ethereal, /datum/species/plasmaman,

@@ -62,7 +62,7 @@
 /datum/unit_test/telephone/speech_relay/Run()
 	TEST_ASSERT_EQUAL(calling_phone.status, PHONE_CONNECTED, "The speech fixture must connect its real phones.")
 	var/list/received = observations[receiving_user]
-	calling_user.set_species(/datum/species/lizard)
+	calling_user.set_species(/datum/species/unathi)
 	calling_user.set_active_language(/datum/language/common)
 	calling_user.say("She is so sassy", ignore_spam = TRUE)
 	TEST_ASSERT_EQUAL(received["count"], 1, "The remote listener must receive exactly one utterance.")
@@ -99,7 +99,7 @@
 	var/turf/two_tiles_away = get_step(adjacent, NORTH)
 	var/turf/three_tiles_away = get_step(two_tiles_away, NORTH)
 	var/mob/living/carbon/human/consistent/nearby = allocate(/mob/living/carbon/human/consistent, adjacent)
-	nearby.set_species(/datum/species/lizard)
+	nearby.set_species(/datum/species/unathi)
 	nearby.set_active_language(/datum/language/common)
 	observe(nearby)
 	// Count synthesis requests from the nearby speaker, excluding requests made in the holder's voice.

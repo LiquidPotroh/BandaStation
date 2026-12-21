@@ -3,7 +3,7 @@
 	return list(
 		/datum/species/human = /datum/language/common,
 		/datum/species/human/felinid = /datum/language/nekomimetic,
-		/datum/species/lizard = /datum/language/draconic,
+		/datum/species/unathi = /datum/language/draconic,
 		/datum/species/skrell = /datum/language/qurvolious,
 		/datum/species/plasmaman = /datum/language/calcic,
 		/datum/species/moth = /datum/language/moffic,
@@ -27,7 +27,7 @@
 	TEST_ASSERT(preferences.update_preference(GLOB.preference_entries[/datum/preference/choiced/sierra_background/culture], "other"), "Could not select a culture without a Draconic grant.")
 	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human/consistent)
 	preferences.apply_prefs_to(character)
-	TEST_ASSERT(is_species(character, /datum/species/lizard), "Roundstart preferences did not create a lizard.")
+	TEST_ASSERT(is_species(character, /datum/species/unathi), "Roundstart preferences did not create a lizard.")
 	TEST_ASSERT(character.has_language(/datum/language/draconic, SPOKEN_LANGUAGE), "Applying roundstart upbringing removed the lizard's native spoken Draconic.")
 	TEST_ASSERT(character.has_language(/datum/language/draconic, UNDERSTOOD_LANGUAGE), "Applying roundstart upbringing removed the lizard's native Draconic understanding.")
 	var/datum/language_holder/holder = character.get_language_holder()
@@ -163,7 +163,7 @@
 	character.grant_language(/datum/language/canilunzt, ALL, LANGUAGE_QUIRK)
 	var/list/species_types = native_language_cases()
 	var/previous_native_language
-	for(var/species_type in list(/datum/species/skrell, /datum/species/lizard, /datum/species/moth, /datum/species/vox, /datum/species/ipc, /datum/species/human))
+	for(var/species_type in list(/datum/species/skrell, /datum/species/unathi, /datum/species/moth, /datum/species/vox, /datum/species/ipc, /datum/species/human))
 		character.set_species(species_type)
 		TEST_ASSERT(character.has_language(/datum/language/spinwarder, UNDERSTOOD_LANGUAGE), "[species_type] transformation erased the character's upbringing.")
 		TEST_ASSERT(character.has_language(/datum/language/canilunzt, UNDERSTOOD_LANGUAGE), "[species_type] transformation erased independently learned knowledge.")
@@ -366,7 +366,7 @@
 
 /datum/unit_test/sierra_background_language_dna_copy/Run()
 	var/list/species_types = native_language_cases()
-	for(var/species_type in list(/datum/species/lizard, /datum/species/skrell, /datum/species/moth, /datum/species/vox, /datum/species/ipc))
+	for(var/species_type in list(/datum/species/unathi, /datum/species/skrell, /datum/species/moth, /datum/species/vox, /datum/species/ipc))
 		var/mob/living/carbon/human/original = allocate(/mob/living/carbon/human/consistent)
 		original.set_species(species_type)
 		original.apply_sierra_background_languages("kssp")

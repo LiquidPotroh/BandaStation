@@ -67,7 +67,7 @@
 	var/datum/preferences/reloaded = make_preferences(mock_client)
 	var/mob/living/carbon/human/dummy/consistent/preview = allocate(/mob/living/carbon/human/dummy/consistent)
 	reloaded.apply_prefs_to(preview)
-	TEST_ASSERT_EQUAL(preview.dna.species.type, /datum/species/lizard, "Unathi failed to spawn from the old identifier.")
+	TEST_ASSERT_EQUAL(preview.dna.species.type, /datum/species/unathi, "Unathi failed to spawn from the old identifier.")
 	TEST_ASSERT_EQUAL(reloaded.read_preference(/datum/preference/choiced/sierra_background/social), "unathi_kharsi", "Clan lost on save.")
 	TEST_ASSERT_EQUAL(preview.dna.features[FEATURE_HORNS], "Left Broken", "The crest replaced existing horns.")
 	TEST_ASSERT_EQUAL(preview.dna.features[FEATURE_TAIL_LIZARD], "Light Tiger", "The tail changed.")
@@ -114,7 +114,7 @@
 	var/mob/living/carbon/human/consistent/unathi = allocate(/mob/living/carbon/human/consistent)
 	var/mob/living/carbon/human/consistent/human = allocate(/mob/living/carbon/human/consistent)
 	unathi.dna.features[FEATURE_TAIL_LIZARD] = "Smooth"
-	unathi.set_species(/datum/species/lizard)
+	unathi.set_species(/datum/species/unathi)
 	for(var/key in list("hiss_u", "threat", "rumble", "whip", "whip_l"))
 		TEST_ASSERT_EQUAL(length(GLOB.emote_list[key]), 1, "Duplicate or missing Unathi emote [key].")
 		var/datum/emote/emote = get_available_emote(unathi, key)
@@ -130,19 +130,19 @@
 	TEST_ASSERT_EQUAL(roar.type, /datum/emote/living/carbon/human/unathi/roar, "Unathi received the ordinary scream instead of Paradise's roar.")
 	TEST_ASSERT_EQUAL(roar.key, "roar", "Unathi roar still has a separate panel entry.")
 	TEST_ASSERT_EQUAL(get_available_emote(unathi, "roars"), roar, "The third-person alias selected the wrong roar.")
-	TEST_ASSERT_EQUAL(get_available_emote(unathi, "roar_u"), roar, "Saved Unathi roar buttons no longer work.")
-	TEST_ASSERT_EQUAL(get_available_emote(unathi, "roars_u"), roar, "The legacy third-person alias no longer works.")
-	TEST_ASSERT(roar.get_sound(unathi) in list('modular_bandastation/emote_panel/audio/unathi/roar.ogg', 'modular_bandastation/emote_panel/audio/unathi/roar2.ogg', 'modular_bandastation/emote_panel/audio/unathi/roar3.ogg'), "Unathi roar selected the wrong sound.")
-	TEST_ASSERT_EQUAL(roar.manual_specific_emote_audio_cooldown, 30 SECONDS, "Unathi roar lost its original sound cooldown.")
+	TEST_ASSERT(roar.get_sound(unathi) in list('sound/mobs/humanoids/unathi/roar.ogg', 'sound/mobs/humanoids/unathi/roar2.ogg', 'sound/mobs/humanoids/unathi/roar3.ogg'), "Unathi roar selected the wrong sound.")
+	TEST_ASSERT_EQUAL(roar.manual_specific_emote_audio_cooldown, /datum/emote/living/carbon/human/screech/roar::manual_specific_emote_audio_cooldown, "Unathi roar cooldown differs from the common roar.")
 	TEST_ASSERT(istype(get_available_emote(human, "roar"), /datum/emote/living/carbon/human/screech/roar), "Ordinary humans lost their original roar.")
 	TEST_ASSERT_NULL(get_available_emote(human, "roar_u"), "A human could use the legacy Unathi roar alias.")
 	TEST_ASSERT(unathi.emote("roar", intentional = TRUE), "Could not dispatch the merged roar command.")
-	TEST_ASSERT(!unathi.emote("roar_u", intentional = TRUE), "The legacy alias bypassed the roar cooldown.")
+	TEST_ASSERT(!unathi.emote("roars", intentional = TRUE), "The third-person alias bypassed the roar cooldown.")
+	TEST_ASSERT_NULL(GLOB.emote_list["roar_u"], "Obsolete roar command still registered.")
+	TEST_ASSERT_NULL(GLOB.emote_list["roars_u"], "Obsolete third-person roar command still registered.")
 	TEST_ASSERT_NULL(GLOB.keybindings_by_name["roar_u"], "A redundant Unathi roar keybinding remains.")
 	var/list/migrated_keys = sanitize_keybindings(list("roar" = list("G"), "roar_u" = list("G", "H")))
 	TEST_ASSERT_EQUAL(length(migrated_keys["roar"]), 2, "Merged roar lost or duplicated a saved hotkey.")
 	TEST_ASSERT(!("roar_u" in migrated_keys), "The old keybinding was not migrated.")
-	human.set_species(/datum/species/lizard/ashwalker)
+	human.set_species(/datum/species/unathi/ashwalker)
 	TEST_ASSERT(istype(get_available_emote(human, "roar"), /datum/emote/living/carbon/human/screech/roar), "An ash walker lost its original roar.")
 	for(var/key in list("hiss_u", "roar_u", "threat", "rumble", "whip", "whip_l"))
 		TEST_ASSERT_NULL(get_available_emote(human, key), "An ash walker gained the Unathi-only [key] emote.")
@@ -174,7 +174,7 @@
 	for(var/choice in list("Simple", "Short", "Aquatic", "Big", "Neck", "Neck Full"))
 		var/datum/sprite_accessory/frill = frills[choice]
 		TEST_ASSERT_NOTNULL(frill, "Lost legacy [choice] frills.")
-		TEST_ASSERT_EQUAL(frill.icon, 'modular_bandastation/species/icons/unathi/facial.dmi', "Missing Paradise sprite for [choice].")
+		TEST_ASSERT_EQUAL(frill.icon, 'icons/mob/human/species/unathi/facial.dmi', "Missing Paradise sprite for [choice].")
 		TEST_ASSERT(icon_exists(frill.icon, "m_frills_[frill.icon_state]_FRONT"), "Missing [choice] webbing.")
 	var/datum/preference/choiced/species_feature/lizard_tail/tail = GLOB.preference_entries_by_key["feature_lizard_tail"]
 	var/list/replacements = list("Unathi Smooth" = "Smooth", "Unathi Tiger" = "Dark Tiger", "Unathi Spikes" = "Spikes")
@@ -187,7 +187,7 @@
 	var/mob/living/carbon/human/dummy/consistent/unathi = allocate(/mob/living/carbon/human/dummy/consistent)
 	unathi.dna.features[FEATURE_LIZARD_MARKINGS] = "Unathi Points"
 	unathi.dna.features[FEATURE_UNATHI_BODY_COLOR] = "#ee8877"
-	unathi.set_species(/datum/species/lizard)
+	unathi.set_species(/datum/species/unathi)
 	for(var/zone in list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM))
 		var/obj/item/bodypart/arm/arm = unathi.get_bodypart(zone)
 		var/datum/bodypart_overlay/simple/body_marking/lizard/marking = locate() in arm.bodypart_overlays
@@ -207,7 +207,7 @@
 	unathi.dna.features[FEATURE_SNOUT] = "Round"
 	unathi.dna.features[FEATURE_FRILLS] = "Simple"
 	unathi.dna.features[FEATURE_UNATHI_MARKINGS] = "Tiger Head and Face"
-	unathi.set_species(/datum/species/lizard)
+	unathi.set_species(/datum/species/unathi)
 	var/obj/item/bodypart/head/head = unathi.get_bodypart(BODY_ZONE_HEAD)
 	var/datum/bodypart_overlay/mutant/snout/snout = locate() in head.bodypart_overlays
 	var/datum/bodypart_overlay/mutant/frills/frills = locate() in head.bodypart_overlays

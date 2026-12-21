@@ -140,11 +140,6 @@ GLOBAL_LIST_INIT(construct_radial_images, list(
 			else
 				.[E.key_third_person] |= E
 
-		// Legacy Unathi roar commands share the same datum and cooldown, without appearing in the panel.
-		if(E.type == /datum/emote/living/carbon/human/unathi/roar)
-			.["roar_u"] = list(E)
-			.["roars_u"] = list(E)
-
 /proc/get_crewmember_minds()
 	var/list/minds = list()
 	for(var/datum/record/locked/target in GLOB.manifest.locked)

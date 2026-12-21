@@ -22,4 +22,4 @@ https://github.com/ss220-space/Paradise/blob/b3b59ff2f7de355abdb6caf87af94462e21
 
 Loudness adjustments for Primera (CC BY-SA 3.0)
 The evil laughs above and Paradise SS220 screams, roars, threats, rumbles, hiss and tail strikes were level-matched by category. Tail strike peaks were limited. Regular laughs and sneezes are unchanged.
-Paradise SS220 contributors and original source links: ../../../species/UNATHI.md
+Paradise SS220 contributors and original source links: ../../../../modular_bandastation/species/UNATHI.md

@@ -149,7 +149,7 @@
 	parent_type = /datum/unit_test/sierra_background_fixture
 
 /datum/unit_test/sierra_background_dependency_migrants/Run()
-	for(var/species_type in list(/datum/species/human, /datum/species/skrell, /datum/species/lizard, /datum/species/tajaran, /datum/species/vulpkanin))
+	for(var/species_type in list(/datum/species/human, /datum/species/skrell, /datum/species/unathi, /datum/species/tajaran, /datum/species/vulpkanin))
 		for(var/faction_id in list("TSF", "CUSP", "Nanotrasen"))
 			var/list/context = list("faction" = faction_id, "homeworld" = "Magnitka", "social" = "none")
 			var/list/worlds = get_sierra_background_choices("homeworld", species_type, context)
@@ -190,7 +190,7 @@
 			TEST_ASSERT(!rule["selectable"], "Gas giant [id] was restored because of an orbital habitat.")
 	TEST_ASSERT_EQUAL(retired_count, 21, "The approved world review must retire exactly 21 current catalogue entries.")
 	TEST_ASSERT_EQUAL(gas_count, 7, "The source has seven gas giants, all of which must be excluded.")
-	var/list/species_types = list(/datum/species/human, /datum/species/skrell, /datum/species/lizard, /datum/species/tajaran, /datum/species/vulpkanin, /datum/species/plasmaman, /datum/species/moth)
+	var/list/species_types = list(/datum/species/human, /datum/species/skrell, /datum/species/unathi, /datum/species/tajaran, /datum/species/vulpkanin, /datum/species/plasmaman, /datum/species/moth)
 	for(var/species_id in GLOB.species_list)
 		species_types |= GLOB.species_list[species_id]
 	for(var/id in retired)
@@ -220,7 +220,7 @@
 	var/list/fixtures = list(
 		list(/datum/species/skrell, "skrell", "Каста", "Qerr-Katish", /datum/preference/choiced/skrell_caste),
 		list(/datum/species/vulpkanin, "vulpkanin", "Клан", "vulp_ashtar", /datum/preference/choiced/sierra_background/social),
-		list(/datum/species/lizard, "lizard", "Клан", "unathi_zessur", /datum/preference/choiced/sierra_background/social),
+		list(/datum/species/unathi, "lizard", "Клан", "unathi_zessur", /datum/preference/choiced/sierra_background/social),
 		list(/datum/species/tajaran, "tajaran", "Дом", "tajaran_kaitam", /datum/preference/choiced/sierra_background/social),
 	)
 	var/datum/preferences/preferences = make_preferences()
@@ -397,7 +397,7 @@
 
 /datum/unit_test/sierra_background_dependency_faith/Run()
 	var/list/reference_choices = get_sierra_background_choices("religion", /datum/species/human)
-	for(var/species_type in list(/datum/species/skrell, /datum/species/lizard, /datum/species/tajaran, /datum/species/vulpkanin, /datum/species/moth, /datum/species/ethereal))
+	for(var/species_type in list(/datum/species/skrell, /datum/species/unathi, /datum/species/tajaran, /datum/species/vulpkanin, /datum/species/moth, /datum/species/ethereal))
 		var/list/choices = get_sierra_background_choices("religion", species_type, list("faction" = "Nanotrasen", "homeworld" = "Magnitka", "social" = "none"))
 		TEST_ASSERT_EQUAL(json_encode(choices), json_encode(reference_choices), "Faith choices were implicitly restricted by race or main-tree context.")
 	var/datum/preferences/preferences = make_preferences()
