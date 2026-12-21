@@ -306,6 +306,13 @@
 	message_mime = "acts out a roar."
 	emote_type = EMOTE_AUDIBLE | EMOTE_VISIBLE
 
+/// Unathi use the Paradise variant of the same roar command.
+/datum/emote/living/carbon/human/screech/roar/can_run_emote(mob/user, status_check = TRUE, intentional, params)
+	var/mob/living/carbon/human/human_user = user
+	if(istype(human_user) && human_user.dna?.species?.type == /datum/species/lizard)
+		return FALSE
+	return ..()
+
 /// emotes for glowy goobers
 /datum/emote/living/carbon/human/glow
 	key = "glow"

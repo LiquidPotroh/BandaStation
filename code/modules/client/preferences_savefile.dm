@@ -549,6 +549,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /proc/sanitize_keybindings(value)
 	var/list/base_bindings = sanitize_islist(value,list())
+	// Preserve hotkeys saved before the Unathi roar was merged into the common emote.
+	if("roar_u" in base_bindings)
+		var/list/old_roar_keys = sanitize_islist(base_bindings["roar_u"], list())
+		var/list/roar_keys = sanitize_islist(base_bindings["roar"], list())
+		base_bindings["roar"] = roar_keys | old_roar_keys
+		base_bindings -= "roar_u"
 	for(var/keybind_name in base_bindings)
 		if (!(keybind_name in GLOB.keybindings_by_name))
 			base_bindings -= keybind_name

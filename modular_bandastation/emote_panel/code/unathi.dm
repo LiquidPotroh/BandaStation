@@ -70,7 +70,7 @@
 			))
 		listener.playsound_local(source_turf, vol = 30, sound_to_use = blip, max_distance = message_range, volume_preference = /datum/preference/numeric/volume/sound_tts_volume)
 
-/// Paradise SS220 Unathi emotes. The common hiss and roar keep their own commands.
+/// Paradise SS220 Unathi emotes. Roar shares the common command; hiss retains its own variant.
 /datum/emote/living/carbon/human/unathi
 	abstract_type = /datum/emote/living/carbon/human/unathi
 	emote_type = EMOTE_AUDIBLE
@@ -95,9 +95,8 @@
 	sound = 'modular_bandastation/emote_panel/audio/unathi/unathihiss.ogg'
 
 /datum/emote/living/carbon/human/unathi/roar
-	name = "Рычать (унати)"
-	key = "roar_u"
-	key_third_person = "roars_u"
+	key = "roar"
+	key_third_person = "roars"
 	message = "рычит!"
 	message_param = "рычит на %t!"
 	message_mime = "бесшумно рычит!"
