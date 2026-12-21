@@ -116,7 +116,6 @@
 	message_param = "угрожающе рычит на %t!"
 	message_mime = "угрожающе раскрывает пасть!"
 	audible_description = "угрожающее рычание"
-	sound_volume = 80
 	manual_specific_emote_audio_cooldown = 16 SECONDS
 	sounds_by_mobtype = list(/mob/living/carbon/human = list(
 		'modular_bandastation/emote_panel/audio/unathi/threat.ogg',
@@ -131,7 +130,6 @@
 	message_param = "урчит, глядя на %t."
 	message_mime = "тихо урчит."
 	audible_description = "урчание"
-	sound_volume = 65
 	manual_specific_emote_audio_cooldown = 30 SECONDS
 	sounds_by_mobtype = list(/mob/living/carbon/human = list(
 		'modular_bandastation/emote_panel/audio/unathi/rumble.ogg',
@@ -147,7 +145,6 @@
 	message_mime = "взмахивает хвостом и бесшумно опускает его на пол."
 	audible_description = "удар хвостом"
 	vocal = FALSE
-	sound_volume = 100
 	sound = 'modular_bandastation/emote_panel/audio/unathi/whip_short.ogg'
 
 /datum/emote/living/carbon/human/unathi/whip/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE, params)

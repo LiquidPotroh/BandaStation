@@ -52,12 +52,12 @@
 
 ## Источники
 
-Материалы [Paradise SS220, b3b59ff2](https://github.com/ss220-space/Paradise/tree/b3b59ff2f7de355abdb6caf87af94462e21490bb) использованы по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Маски адаптированы к умножению цветов, частям тела и слоям Primera. Звуковые файлы перенесены без перекодирования.
+Материалы [Paradise SS220, b3b59ff2](https://github.com/ss220-space/Paradise/tree/b3b59ff2f7de355abdb6caf87af94462e21490bb) использованы по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Маски адаптированы к умножению цветов, частям тела и слоям Primera. Громкость криков, рычания, угроз, урчания, шипения и ударов хвостом выровнена отдельно для каждого типа звука. У ударов хвостом ограничены пики. Расовые эмоции используют стандартную громкость Primera (50).
 
 - Рога, отростки, отметины и расовые звуки от captainnelly — [#2679](https://github.com/ss220-space/Paradise/pull/2679), [#2697](https://github.com/ss220-space/Paradise/pull/2697), [#2973](https://github.com/ss220-space/Paradise/pull/2973).
 - [Маски морды](https://github.com/ss220-space/Paradise/commit/29399a31) от KasparoVy. [Шипение](https://github.com/ss220-space/Paradise/commit/6572a5f5) от Jamius (Freesound), добавлено KasparoVy.
 - Основа тела и стандартные аксессуары — tgstation, BandaStation и Primera. Значок языка уже присутствует в `icons/ui/chat/language.dmi` в состоянии `lizard`.
 
-- Обычный мужской смех — [Monkestation, lizard_laugh.ogg](https://github.com/Monkestation/Monkestation2.0/blob/554f9c480fc7111c0f0f3ec8dc3df9ec9b756f4b/sound/mobs/humanoids/lizard/lizard_laugh.ogg), перенесён без изменений. Женский смех и четыре варианта зловещего смеха — обработка этого звука и человеческих звуков Primera. Точные исходники указаны в [credit.txt](../emote_panel/audio/unathi/credit.txt) и метаданных производных OGG. Лицензия — CC BY-SA 3.0.
+- Обычный мужской смех — [Monkestation, lizard_laugh.ogg](https://github.com/Monkestation/Monkestation2.0/blob/554f9c480fc7111c0f0f3ec8dc3df9ec9b756f4b/sound/mobs/humanoids/lizard/lizard_laugh.ogg), перенесён без изменений. Женский смех и четыре варианта зловещего смеха — обработка этого звука и человеческих звуков Primera. Громкость зловещего смеха выровнена отдельно. Точные исходники указаны в [credit.txt](../emote_panel/audio/unathi/credit.txt) и метаданных производных OGG. Лицензия — CC BY-SA 3.0.
 
-- Звуки речи — Paradise SS220: `unathitalk.mp3`, `unathitalk2.mp3`, `unathitalk4.mp3`. Перенесены без перекодирования, ссылки на оригиналы в [credit.txt](../emote_panel/audio/unathi/credit.txt).
+- Звуки речи — Paradise SS220: `unathitalk.mp3`, `unathitalk2.mp3`, `unathitalk4.mp3`. Громкость выровнена по звуку речи драсков без перекодирования MP3, ссылки на оригиналы в [credit.txt](../emote_panel/audio/unathi/credit.txt).
