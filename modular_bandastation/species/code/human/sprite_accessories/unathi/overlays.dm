@@ -28,14 +28,29 @@
 	dna_feature_key = FEATURE_UNATHI_MARKINGS
 	dna_color_feature_key = FEATURE_UNATHI_MARKINGS_COLOR
 	hide_flags = HIDESNOUT
+	/// Resolved when the accessory changes; only some markings need to inspect the snout.
+	var/round_marking_state
+	var/sharp_marking_state
+
+/datum/bodypart_overlay/simple/body_marking/unathi/markings/set_appearance(name, set_color)
+	var/previous_icon = icon
+	var/previous_state = icon_state
+	..()
+	if(icon == previous_icon && icon_state == previous_state)
+		return
+	round_marking_state = "[icon_state]_head"
+	sharp_marking_state = null
+	if(icon_state != SPRITE_ACCESSORY_NONE && icon_exists(icon, "[icon_state]_sharp_head"))
+		sharp_marking_state = "[icon_state]_sharp_head"
 
 /// Select the matching Paradise mask from the actual snout, including after an organ change.
 /datum/bodypart_overlay/simple/body_marking/unathi/markings/proc/marking_state(obj/item/bodypart/limb)
-	var/datum/bodypart_overlay/mutant/snout/snout = locate() in limb.bodypart_overlays
-	if(snout?.sprite_datum?.icon_state in list("sharp", "sharplight"))
-		if(icon_exists(icon, "[icon_state]_sharp_head"))
-			return "[icon_state]_sharp_head"
-	return "[icon_state]_head"
+	if(sharp_marking_state)
+		var/datum/bodypart_overlay/mutant/snout/snout = locate() in limb.bodypart_overlays
+		switch(snout?.sprite_datum?.icon_state)
+			if("sharp", "sharplight")
+				return sharp_marking_state
+	return round_marking_state
 
 /datum/bodypart_overlay/simple/body_marking/unathi/markings/get_image(obj/item/bodypart/limb, layer_index, layer_real)
 	return mutable_appearance(icon, marking_state(limb), layer = layer_real)

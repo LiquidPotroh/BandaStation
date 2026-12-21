@@ -57,23 +57,28 @@
 	var/turf/source_turf = get_turf(speaker)
 	if(!source_turf)
 		return
-	var/sound/blip = sound(pick(
-		'modular_bandastation/emote_panel/audio/unathi/unathitalk.mp3',
-		'modular_bandastation/emote_panel/audio/unathi/unathitalk2.mp3',
-		'modular_bandastation/emote_panel/audio/unathi/unathitalk4.mp3',
-	))
+	var/sound/blip
 	for(var/mob/listener in listeners)
+		if(!listener.client)
+			continue
+		// Use one sample per utterance, only allocating it if a player can receive sound.
+		if(!blip)
+			blip = sound(pick(
+				'modular_bandastation/emote_panel/audio/unathi/unathitalk.mp3',
+				'modular_bandastation/emote_panel/audio/unathi/unathitalk2.mp3',
+				'modular_bandastation/emote_panel/audio/unathi/unathitalk4.mp3',
+			))
 		listener.playsound_local(source_turf, vol = 30, sound_to_use = blip, max_distance = message_range, volume_preference = /datum/preference/numeric/volume/sound_tts_volume)
 
 /// Paradise SS220 Unathi emotes. The common hiss and roar keep their own commands.
 /datum/emote/living/carbon/human/unathi
 	abstract_type = /datum/emote/living/carbon/human/unathi
-	species_type_whitelist_typecache = list(/datum/species/lizard)
 	emote_type = EMOTE_AUDIBLE
 	affected_by_pitch = FALSE
 	manual_specific_emote_audio_cooldown = 15 SECONDS
 
 /datum/emote/living/carbon/human/unathi/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE, params)
+	// An exact species check excludes lizard subtypes such as ash walkers.
 	var/mob/living/carbon/human/human = user
 	if(!istype(human) || human.dna?.species?.type != /datum/species/lizard)
 		return FALSE

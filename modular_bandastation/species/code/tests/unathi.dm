@@ -125,6 +125,9 @@
 		TEST_ASSERT(unathi.emote(key, intentional = TRUE), "Could not dispatch [key].")
 	for(var/key in list("hiss", "roar", "laugh"))
 		TEST_ASSERT(get_available_emote(human, key) && get_available_emote(unathi, key), "Common [key] became inaccessible.")
+	human.set_species(/datum/species/lizard/ashwalker)
+	for(var/key in list("hiss_u", "roar_u", "threat", "rumble", "whip", "whip_l"))
+		TEST_ASSERT_NULL(get_available_emote(human, key), "An ash walker gained the Unathi-only [key] emote.")
 	var/obj/item/organ/tail/tail = unathi.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
 	tail.Remove(unathi)
 	qdel(tail)
@@ -179,3 +182,44 @@
 			if(part.icon_state == "unathi_points_[arm.aux_zone]" && part.layer > -arm.aux_layer && part.layer < -GLOVES_LAYER)
 				hand_visible = TRUE
 		TEST_ASSERT(arm_visible && hand_visible, "Incorrect hand or sleeve layer on [zone].")
+
+/// Optional masks should affect the limb cache only when they are actually visible.
+/datum/unit_test/unathi_head_overlay_cache/Run()
+	var/mob/living/carbon/human/dummy/consistent/unathi = allocate(/mob/living/carbon/human/dummy/consistent)
+	unathi.dna.features[FEATURE_SNOUT] = "Round"
+	unathi.dna.features[FEATURE_FRILLS] = "Simple"
+	unathi.dna.features[FEATURE_UNATHI_MARKINGS] = "Tiger Head and Face"
+	unathi.set_species(/datum/species/lizard)
+	var/obj/item/bodypart/head/head = unathi.get_bodypart(BODY_ZONE_HEAD)
+	var/datum/bodypart_overlay/mutant/snout/snout = locate() in head.bodypart_overlays
+	var/datum/bodypart_overlay/mutant/frills/frills = locate() in head.bodypart_overlays
+	var/datum/bodypart_overlay/simple/body_marking/unathi/markings/markings = locate() in head.bodypart_overlays
+	TEST_ASSERT_NOTNULL(snout, "Missing snout.")
+	TEST_ASSERT_NOTNULL(frills, "Missing frills.")
+	TEST_ASSERT_NOTNULL(markings, "Missing face markings.")
+
+	TEST_ASSERT_EQUAL(markings.marking_state(head), "tigerface_head", "The round snout mask was not selected.")
+	var/round_key = jointext(markings.icon_render_key(head), ",")
+	snout.set_appearance(/datum/sprite_accessory/snouts/sharp)
+	TEST_ASSERT_EQUAL(markings.marking_state(head), "tigerface_sharp_head", "Changing the snout did not change the mask.")
+	TEST_ASSERT_NOTEQUAL(jointext(markings.icon_render_key(head), ","), round_key, "The sharp snout reused the round mask cache key.")
+	markings.set_appearance("Tiger Head", "#abcdef")
+	TEST_ASSERT_EQUAL(markings.marking_state(head), "tigerhead_head", "A different marking retained the old sharp mask.")
+	markings.set_appearance("Tiger Head and Face", "#fedcba")
+	TEST_ASSERT_EQUAL(markings.marking_state(head), "tigerface_sharp_head", "Switching back did not restore the sharp mask.")
+
+	frills.set_appearance(/datum/sprite_accessory/frills/longspines)
+	frills.webbing_color = "#112233"
+	var/no_detail_key = jointext(frills.icon_render_key(head), ",")
+	frills.webbing_color = "#445566"
+	TEST_ASSERT_EQUAL(jointext(frills.icon_render_key(head), ","), no_detail_key, "An invisible detail invalidated the cache.")
+	frills.set_appearance(/datum/sprite_accessory/frills/simple)
+	var/detail_key = jointext(frills.icon_render_key(head), ",")
+	frills.webbing_color = "#778899"
+	TEST_ASSERT_NOTEQUAL(jointext(frills.icon_render_key(head), ","), detail_key, "A visible detail reused the old cache key.")
+	frills.dye_color = "#aabbcc"
+	var/dyed_key = jointext(frills.icon_render_key(head), ",")
+	frills.webbing_color = "#ddeeff"
+	TEST_ASSERT_EQUAL(jointext(frills.icon_render_key(head), ","), dyed_key, "A detail hidden by dye invalidated the cache.")
+	frills.set_appearance_from_name(SPRITE_ACCESSORY_NONE)
+	TEST_ASSERT(!frills.can_draw_on_bodypart(head, unathi), "Empty frills still generate a cache key and overlays.")

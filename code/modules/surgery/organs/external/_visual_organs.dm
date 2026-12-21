@@ -161,7 +161,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	color_source = ORGAN_COLOR_OVERRIDE
 
 /datum/bodypart_overlay/mutant/frills/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
-	return ..() && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
+	return ..() && sprite_datum && sprite_datum.icon_state != SPRITE_ACCESSORY_NONE && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
 
 /datum/bodypart_overlay/mutant/frills/override_color(obj/item/bodypart/bodypart_owner)
 	webbing_color = null
@@ -173,7 +173,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	return bodypart_owner.draw_color
 
 /datum/bodypart_overlay/mutant/frills/get_overlay(obj/item/bodypart/limb, layer_index, layer_real)
-	if(!icon_exists(sprite_datum.icon, build_icon_state(layer_index, limb)))
+	if(!sprite_datum || !icon_exists(sprite_datum.icon, build_icon_state(layer_index, limb)))
 		return list()
 	// The Paradise front mask is webbing, which stays under headgear with the base.
 	if(layer_index == EXTERNAL_FRONT && sprite_datum.icon == 'modular_bandastation/species/icons/unathi/facial.dmi')
@@ -187,7 +187,9 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 
 /datum/bodypart_overlay/mutant/frills/icon_render_key(obj/item/bodypart/limb)
 	. = ..()
-	. += webbing_color
+	// An unused or fully dyed detail must not create another cache entry.
+	if(!dye_color && webbing_color && icon_exists(sprite_datum.icon, build_icon_state(EXTERNAL_FRONT, limb)))
+		. += webbing_color
 	if(LAZYLEN(limb?.owner?.hair_masks))
 		. += jointext(limb.owner.hair_masks, ",")
 
@@ -201,7 +203,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	var/static/list/cached_frill_icons
 	var/icon/cached_icon = LAZYACCESS(cached_frill_icons, frill_cache_key)
 	if(isnull(cached_icon))
-		cached_icon = icon(sprite_datum.icon, build_icon_state(layer_index, limb))
+		cached_icon = icon(sprite_datum.icon, icon_state_to_use)
 		for(var/datum/hair_mask/mask as anything in hair_masks_to_use)
 			cached_icon.Blend(icon(mask::icon, mask::icon_state), ICON_ADD)
 		LAZYSET(cached_frill_icons, frill_cache_key, cached_icon)
