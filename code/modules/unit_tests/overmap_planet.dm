@@ -29,8 +29,13 @@
 	var/datum/overmap/sector/space/sector
 	/// Ruin reservations are global, so their pre-test counts must be restored.
 	var/list/ruin_loads = list()
+	/// Name of the surface whose cave registration we observe.
+	var/planet_level_name
+	/// Whether the cave was published with its surface and plane stack already registered.
+	var/cave_pair_published = FALSE
 
 /datum/unit_test/overmap_docking/planet_debug_replace/Destroy()
+	UnregisterSignal(SSdcs, COMSIG_GLOB_NEW_Z)
 	SSovermap.unregister_sector(sector)
 	for(var/datum/map_template/ruin/template as anything in ruin_loads)
 		template.loaded = ruin_loads[template]
@@ -50,6 +55,17 @@
 			qdel(planet.berth, force = TRUE)
 	QDEL_NULL(sector)
 	return ..()
+
+/datum/unit_test/overmap_docking/planet_debug_replace/proc/on_planet_z_created(datum/source, datum/space_level/new_level)
+	SIGNAL_HANDLER
+	if(new_level.name != "[planet_level_name]: пещеры")
+		return
+	var/surface_z = new_level.z_value + 1
+	if(length(SSmapping.z_list) < surface_z)
+		return
+	var/datum/space_level/surface = SSmapping.get_level(surface_z)
+	var/list/stack = SSmapping.z_level_to_stack[new_level.z_value]
+	cave_pair_published = surface.name == planet_level_name && surface.traits[ZTRAIT_DOWN] && new_level.traits[ZTRAIT_UP] && length(stack) == 2 && stack[1] == surface_z && stack[2] == new_level.z_value
 
 /datum/unit_test/overmap_docking/planet_debug_replace/Run()
 	sector = navigation.sector
@@ -93,12 +109,15 @@
 	planet.berth = bay
 	TEST_ASSERT(!sector.debug_can_replace_planet(planet), "Even an unvisited loaded surface must be protected.")
 	planet.berth = null
+	planet_level_name = planet.name
+	RegisterSignal(SSdcs, COMSIG_GLOB_NEW_Z, PROC_REF(on_planet_z_created))
 	var/datum/overmap/planet_survey/crew_survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	TEST_ASSERT(crew_survey.launch(0, 0, 0.5, FALSE), "The first probe must request the unbuilt surface")
 	var/datum/overmap/site/space/approach_pad = planet.landing_pad(2)
 	approach_pad.load_map()
 	TEST_ASSERT(planet.landing_ready() && approach_pad.landing_ready(), "The probe and the waiting pad must share a usable physical map")
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz + 2, "The concurrent requests must allocate only one surface and one cave level")
+	TEST_ASSERT(cave_pair_published, "Caves must not publish a new z-level signal until the adjacent surface and plane stack are registered.")
 	TEST_ASSERT(!planet.failed && !planet.loading_map && !planet.awaits_map() && planet.berth, "The replacement must still build a real surface through the normal first-landing path.")
 	TEST_ASSERT(SSmapping.level_trait(planet.berth.z, ZTRAIT_DOWN) && SSmapping.level_trait(planet.berth.z - 1, ZTRAIT_UP), "The chosen cave system must have real connected native levels.")
 	TEST_ASSERT_EQUAL(SSovermap.locate_sector(locate(planet.berth.x, planet.berth.y, planet.berth.z - 1)), sector, "The physical cave below the landing pad must resolve to the planet's sector.")

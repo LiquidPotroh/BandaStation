@@ -446,10 +446,13 @@ Used by the AI doomsday and the self-destruct nuke.
 
 	// preload the relevant space_level datums
 	var/start_z = world.maxz + 1
-	var/i = 0
-	for (var/level in traits)
-		add_new_zlevel("[name][i ? " [i + 1]" : ""]", level, contain_turfs = FALSE)
-		++i
+	if(length(traits))
+		var/list/level_names = list()
+		for(var/i in 1 to length(traits))
+			level_names += "[name][i > 1 ? " [i]" : ""]"
+		var/list/datum/space_level/levels = add_new_zlevels(level_names, traits, contain_turfs = FALSE)
+		var/datum/space_level/first_level = levels[1]
+		start_z = first_level.z_value
 
 	SSautomapper.preload_templates_from_toml(files) // BANDASTATION EDIT ADDITION - We need to load our templates AFTER the Z level exists, otherwise, there is no z level to preload.
 	var/turf_blacklist = SSautomapper.get_turf_blacklists(files) // BANDASTATION EDIT ADDITION - We use blacklisted turfs to carve out places for our templates.

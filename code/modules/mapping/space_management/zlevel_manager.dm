@@ -22,20 +22,35 @@
 /// Generates a real, honest to god new z level. Will create the actual space, and also generate a datum that holds info about the new plot of land
 /// Accepts the name, traits list, datum type, and if we should manage the turfs we create
 /datum/controller/subsystem/mapping/proc/add_new_zlevel(name, traits = list(), z_type = /datum/space_level, contain_turfs = TRUE)
+	var/list/datum/space_level/levels = add_new_zlevels(list(name), list(traits), z_type, contain_turfs)
+	return levels[1]
+
+/// Allocates consecutive z-levels from bottom to top without another allocator interleaving them.
+/// Connected levels must be created together, since native multi-z links use adjacent z values.
+/datum/controller/subsystem/mapping/proc/add_new_zlevels(list/names, list/traits_by_level, z_type = /datum/space_level, contain_turfs = TRUE)
+	if(length(names) != length(traits_by_level) || !length(names))
+		CRASH("Invalid z-level group: expected one set of traits per level")
+
 	UNTIL(!adding_new_zlevel)
 	adding_new_zlevel = TRUE
-	var/new_z = z_list.len + 1
-	if (world.maxz < new_z)
-		world.incrementMaxZ()
-		CHECK_TICK
-	// TODO: sleep here if the Z level needs to be cleared
-	var/datum/space_level/S = new z_type(new_z, name, traits)
-	manage_z_level(S, filled_with_space = TRUE, contain_turfs = contain_turfs)
-	generate_linkages_for_z_level(new_z)
-	calculate_z_level_gravity(new_z)
+	var/list/datum/space_level/levels = list()
+	for(var/index in 1 to length(names))
+		var/new_z = z_list.len + 1
+		if(world.maxz < new_z)
+			world.incrementMaxZ()
+			CHECK_TICK
+		// TODO: sleep here if the Z level needs to be cleared
+		var/datum/space_level/level = new z_type(new_z, names[index], traits_by_level[index])
+		manage_z_level(level, filled_with_space = TRUE, contain_turfs = contain_turfs)
+		generate_linkages_for_z_level(new_z)
+		calculate_z_level_gravity(new_z)
+		levels += level
 	adding_new_zlevel = FALSE
-	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NEW_Z, S)
-	return S
+
+	// Do not expose an incomplete stack to listeners (including other allocators).
+	for(var/datum/space_level/level as anything in levels)
+		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NEW_Z, level)
+	return levels
 
 /// Returns the /datum/space_level associated with the given z level.
 /datum/controller/subsystem/mapping/proc/get_level(z) as /datum/space_level
