@@ -7,12 +7,19 @@
 /obj/item/proc/fits_digitigrade(mob/living/carbon/wearer)
 	return (supports_variations_flags & DIGITIGRADE_VARIATIONS) || !isnull(digitigrade_worn_icon_species?[wearer.dna?.species?.id])
 
+/// Returns a fitted digitigrade sprite only when the sheet contains the requested state.
+/obj/item/proc/get_digitigrade_worn_icon(species_id, state, slot_id)
+	var/digitigrade_icon = digitigrade_worn_icon_species?[species_id]
+	if(digitigrade_icon && icon_exists(digitigrade_icon, state))
+		return digitigrade_icon
+	return null
+
 /// Returns a fitted sprite only when it contains the requested worn state.
 /obj/item/proc/get_species_worn_icon(species_id, state, slot_id = NONE, bodyshape = NONE)
 	state ||= get_worn_icon_state(slot_id)
 	if(bodyshape & BODYSHAPE_DIGITIGRADE)
-		var/digitigrade_icon = digitigrade_worn_icon_species?[species_id]
-		if(digitigrade_icon && icon_exists(digitigrade_icon, state))
+		var/digitigrade_icon = get_digitigrade_worn_icon(species_id, state, slot_id)
+		if(digitigrade_icon)
 			return digitigrade_icon
 	var/species_icon = worn_icon_species?[species_id]
 	if(slot_id == ITEM_SLOT_SUITSTORE)
@@ -225,6 +232,31 @@
 		SPECIES_RESOMI = 'icons/bandastation/mob/species/resomi/clothing/feet.dmi',
 		SPECIES_DRASK = 'icons/bandastation/mob/species/drask/clothing/boots.dmi',
 	)
+
+/// Imported art applies only to the matching native sheets, never to GAGS or differently sized footwear.
+/obj/item/clothing/shoes/get_digitigrade_worn_icon(species_id, state, slot_id)
+	. = ..()
+	if(.)
+		return
+	if(slot_id != ITEM_SLOT_FEET || greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32 || istype(src, /obj/item/clothing/shoes/chameleon))
+		return null
+	if(species_id == SPECIES_RESOMI || species_id == SPECIES_DRASK)
+		return null
+	var/fitted_icon
+	switch(worn_icon || DEFAULT_SHOES_FILE)
+		if(DEFAULT_SHOES_FILE)
+			fitted_icon = 'icons/mob/clothing/feet_digitigrade.dmi'
+		if('icons/mob/clothing/modsuit/mod_clothing.dmi')
+			fitted_icon = 'icons/mob/clothing/modsuit/boots_digitigrade.dmi'
+	if(!fitted_icon || !icon_exists(fitted_icon, state))
+		return null
+	// Vox have a distinct foot shape: keep their own fitted art instead.
+	if(species_id == SPECIES_VOX)
+		return get_species_worn_icon(species_id, state, slot_id)
+	return fitted_icon
+
+/obj/item/clothing/shoes/fits_digitigrade(mob/living/carbon/wearer)
+	return ..() || !isnull(get_digitigrade_worn_icon(wearer.dna?.species?.id, get_worn_icon_state(ITEM_SLOT_FEET), ITEM_SLOT_FEET))
 
 /obj/item/clothing/neck
 	worn_icon_species = list(
