@@ -1,7 +1,48 @@
-/// Load an old slot with no Unathi-specific fields, then persist separate colours and layers.
-/datum/unit_test/unathi_preferences
-	parent_type = /datum/unit_test/sierra_background_fixture
+/// Use the real preferences constructor and JSON storage without touching player save directories.
+/datum/preferences/unathi_test/load_path(ckey, filename = "preferences.json")
+	path = "data/unathi_tests/[ckey]-[filename]"
 
+/datum/preferences/unathi_test/Destroy(force)
+	// Mock clients are allocated separately; release both sides before the garbage collector runs.
+	if(parent?.prefs == src)
+		parent.prefs = null
+	parent = null
+	return ..()
+
+/datum/unit_test/unathi_preferences
+	var/list/test_save_paths = list()
+	var/list/original_species_choices
+	var/species_choices_overridden = FALSE
+
+/datum/unit_test/unathi_preferences/Destroy()
+	. = ..()
+	if(species_choices_overridden)
+		var/datum/preference/choiced/species/preference = GLOB.preference_entries[/datum/preference/choiced/species]
+		preference.cached_values = original_species_choices
+	original_species_choices = null
+	for(var/test_path in test_save_paths)
+		fdel(test_path)
+		fdel(PREFS_BACKUP_PATH(test_path))
+	test_save_paths = null
+
+/datum/unit_test/unathi_preferences/proc/make_preferences(datum/client_interface/mock_client)
+	if(!species_choices_overridden)
+		// CI has a human-only server config; fixture coverage must not depend on the local allowlist.
+		var/datum/preference/choiced/species/preference = GLOB.preference_entries[/datum/preference/choiced/species]
+		original_species_choices = preference.cached_values
+		var/list/species_choices = preference.get_choices()
+		preference.cached_values = species_choices.Copy()
+		for(var/species_id in GLOB.species_list)
+			preference.cached_values |= GLOB.species_list[species_id]
+		species_choices_overridden = TRUE
+	if(!mock_client)
+		mock_client = allocate(/datum/client_interface)
+		mock_client.donator_level = DONATOR_TIER_5
+	var/datum/preferences/preferences = allocate(/datum/preferences/unathi_test, mock_client)
+	test_save_paths |= preferences.path
+	return preferences
+
+/// Load an old slot with no Unathi-specific fields, then persist separate colours and layers.
 /datum/unit_test/unathi_preferences/Run()
 	var/datum/client_interface/mock_client = allocate(/datum/client_interface)
 	var/datum/preferences/preferences = make_preferences(mock_client)
