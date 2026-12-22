@@ -121,6 +121,8 @@
 		return FALSE
 	if(istype(ruleset, /datum/dynamic_ruleset/roundstart/vampire) && !player.dna.species.is_vampire_compatible())
 		return FALSE
+	if(istype(ruleset, /datum/dynamic_ruleset/roundstart/changeling) && is_species(player, /datum/species/ipc))
+		return FALSE
 	return TRUE
 
 /** Crew token roles go first. The ninja selects targets once ordinary antagonists also have their roles. */

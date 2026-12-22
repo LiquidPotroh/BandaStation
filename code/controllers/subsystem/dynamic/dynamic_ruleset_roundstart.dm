@@ -135,6 +135,19 @@
 	min_pop = 15
 	max_antag_cap = list("denominator" = 29)
 
+/datum/dynamic_ruleset/roundstart/changeling/is_valid_candidate(mob/candidate, client/candidate_client)
+	if(!..())
+		return FALSE
+	var/datum/preferences/preferences = candidate_client.prefs
+	if(!ispath(preferences.read_preference(/datum/preference/choiced/species), /datum/species/ipc))
+		return TRUE
+	// Job-specific profiles can select a different species; the antagonist checks the actual body after spawning.
+	if(!preferences.read_preference(/datum/preference/toggle/round_start_always_join_current_slot) && (length(preferences.job_assigned_profiles) || length(preferences.pref_job_slots)))
+		return TRUE
+	if(preferences.read_preference(/datum/preference/choiced/random_body) != RANDOM_DISABLED && preferences.should_randomize(GLOB.preference_entries[/datum/preference/choiced/species], TRUE))
+		return TRUE
+	return FALSE
+
 /datum/dynamic_ruleset/roundstart/changeling/assign_role(datum/mind/candidate)
 	candidate.add_antag_datum(/datum/antagonist/changeling)
 
