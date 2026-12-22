@@ -13,6 +13,30 @@
 		if(!(job in cyber_trait.job_to_cybernetic))
 			TEST_FAIL("Job [job] does not have an assigned cybernetic for [cyber_trait.type] station trait.")
 
+/// Cybernetic Revolution must not transfer Big Brother's mind into the discarded brain.
+/datum/unit_test/cybernetic_revolution_human_ai/Run()
+	var/datum/station_trait/cybernetic_revolution/cyber_trait = allocate(/datum/station_trait/cybernetic_revolution)
+	var/datum/job/human_ai/job = allocate(/datum/job/human_ai)
+	var/datum/client_interface/player_client = allocate(/datum/client_interface)
+	var/datum/preferences/preferences = allocate(/datum/preferences, player_client)
+	player_client.prefs = preferences
+	preferences.all_quirks = list()
+
+	var/mob/living/carbon/human/consistent/body = allocate(/mob/living/carbon/human/consistent)
+	body.mind_initialize()
+	var/datum/mind/original_mind = body.mind
+	allocated += original_mind
+	original_mind.set_assigned_role(job)
+	var/obj/item/organ/brain/old_brain = body.get_organ_slot(ORGAN_SLOT_BRAIN)
+	TEST_ASSERT_NOTNULL(old_brain, "Big Brother must start with a brain.")
+
+	cyber_trait.on_job_after_spawn(SSdcs, job, body, player_client)
+
+	TEST_ASSERT(istype(body.get_organ_slot(ORGAN_SLOT_BRAIN), /obj/item/organ/brain/cybernetic), "Big Brother did not receive the cybernetic brain.")
+	TEST_ASSERT(QDELETED(old_brain), "The old brain was not discarded.")
+	TEST_ASSERT_EQUAL(body.mind, original_mind, "Replacing Big Brother's brain removed the player's mind from the body.")
+	TEST_ASSERT_EQUAL(original_mind.current, body, "The player's mind no longer controls Big Brother's body.")
+
 /datum/unit_test/donor_job_access
 	var/datum/station_trait/job/veteran_advisor/veteran_trait
 
