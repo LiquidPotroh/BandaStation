@@ -22,6 +22,8 @@
 		if(digitigrade_icon)
 			return digitigrade_icon
 	var/species_icon = worn_icon_species?[species_id]
+	var/config_worn = greyscale_config_worn
+	var/colors = greyscale_colors
 	if(slot_id == ITEM_SLOT_SUITSTORE)
 		if(species_id != SPECIES_RESOMI)
 			return null
@@ -29,18 +31,17 @@
 			species_icon = 'icons/bandastation/mob/species/resomi/clothing/belt_mirror.dmi'
 		else if(worn_icon != 'icons/mob/clothing/back.dmi' && worn_icon != 'icons/mob/clothing/belt.dmi')
 			species_icon = null
-	if(!species_icon && species_id != SPECIES_RESOMI)
-		return null
-	if(species_id == SPECIES_DRASK && (greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32))
-		return null
-	if(species_id == SPECIES_RESOMI)
-		var/config_worn = greyscale_config_worn
-		var/colors = greyscale_colors
+	if(species_id == SPECIES_RESOMI || (slot_id == ITEM_SLOT_FEET && istype(src, /obj/item/clothing/shoes/chameleon)))
 		var/datum/action/item_action/chameleon/change/disguise = locate() in actions
 		if(disguise?.active_type)
 			config_worn = disguise.disguise_worn_config
 			colors = disguise.disguise_worn_colors
-			species_icon = disguise.disguise_species_icons?[SPECIES_RESOMI]
+			species_icon = disguise.disguise_species_icons?[species_id]
+	if(!species_icon && species_id != SPECIES_RESOMI)
+		return null
+	if(species_id == SPECIES_DRASK && (config_worn || worn_x_dimension != 32 || worn_y_dimension != 32))
+		return null
+	if(species_id == SPECIES_RESOMI)
 		if(worn_y_offset && !config_worn)
 			species_icon = null
 		var/native_icon = worn_icon || (slot_id == ITEM_SLOT_SUITSTORE ? 'icons/mob/clothing/belt_mirror.dmi' : get_default_icon_by_slot(slot_id))
@@ -81,7 +82,7 @@
 		return get_generated_resomi_worn_icon(slot_id, native_icon, state, config_worn, colors)
 	if(species_id == SPECIES_VOX && species_icon == 'icons/bandastation/mob/species/vox/clothing/feet.dmi' && worn_x_dimension == 64 && worn_y_dimension == 64)
 		species_icon = 'icons/bandastation/mob/species/vox/clothing/feet_64.dmi'
-	if(species_id == SPECIES_VOX && greyscale_config_worn)
+	if(species_id == SPECIES_VOX && config_worn)
 		var/static/list/vox_greyscale_configs = list(
 			/datum/greyscale_config/jumpsuit/worn = /datum/greyscale_config/jumpsuit/worn/vox,
 			/datum/greyscale_config/jumpsuit/prison/worn = /datum/greyscale_config/jumpsuit/prison/worn/vox,
@@ -93,13 +94,13 @@
 			/datum/greyscale_config/bandana/striped/worn = /datum/greyscale_config/bandana/striped/worn/vox,
 			/datum/greyscale_config/bandana/skull/worn = /datum/greyscale_config/bandana/skull/worn/vox,
 		)
-		var/vox_config = vox_greyscale_configs[greyscale_config_worn]
+		var/vox_config = vox_greyscale_configs[config_worn]
 		if(!vox_config)
 			return null
-		species_icon = SSgreyscale.GetColoredIconByType(vox_config, greyscale_colors)
+		species_icon = SSgreyscale.GetColoredIconByType(vox_config, colors)
 	// Paradise overlays share the original items and their current worn states.
 	// Precoloured 32px art must never replace GAGS colours or large shoe anchors.
-	var/use_paradise = species_id == SPECIES_VOX && !greyscale_config_worn && worn_x_dimension == 32 && worn_y_dimension == 32
+	var/use_paradise = species_id == SPECIES_VOX && !config_worn && worn_x_dimension == 32 && worn_y_dimension == 32
 	if(use_paradise)
 		var/static/list/reviewed_replacements = list(
 			'icons/bandastation/mob/species/vox/clothing/uniform.dmi' = 'icons/bandastation/mob/species/vox/paradise/under_replacement.dmi',
@@ -238,7 +239,13 @@
 	. = ..()
 	if(.)
 		return
-	if(slot_id != ITEM_SLOT_FEET || greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32 || istype(src, /obj/item/clothing/shoes/chameleon))
+	if(slot_id != ITEM_SLOT_FEET || worn_x_dimension != 32 || worn_y_dimension != 32)
+		return null
+	var/config_worn = greyscale_config_worn
+	var/datum/action/item_action/chameleon/change/shoes/disguise = locate() in actions
+	if(disguise?.active_type)
+		config_worn = disguise.disguise_worn_config
+	if(config_worn)
 		return null
 	if(species_id == SPECIES_RESOMI || species_id == SPECIES_DRASK)
 		return null
@@ -248,6 +255,8 @@
 			fitted_icon = 'icons/mob/clothing/feet_digitigrade.dmi'
 		if('icons/mob/clothing/modsuit/mod_clothing.dmi')
 			fitted_icon = 'icons/mob/clothing/modsuit/boots_digitigrade.dmi'
+		if('modular_bandastation/objects/icons/obj/clothing/primera_costumes.dmi')
+			fitted_icon = 'modular_bandastation/objects/icons/mob/clothing/primera/digitigrade.dmi'
 	if(!fitted_icon || !icon_exists(fitted_icon, state))
 		return null
 	// Vox have a distinct foot shape: keep their own fitted art instead.
