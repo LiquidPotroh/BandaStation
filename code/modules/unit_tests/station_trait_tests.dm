@@ -14,6 +14,9 @@
 			TEST_FAIL("Job [job] does not have an assigned cybernetic for [cyber_trait.type] station trait.")
 
 /// Cybernetic Revolution must not transfer Big Brother's mind into the discarded brain.
+/datum/unit_test/cybernetic_revolution_human_ai
+	var/datum/mind/original_mind
+
 /datum/unit_test/cybernetic_revolution_human_ai/Run()
 	var/datum/station_trait/cybernetic_revolution/cyber_trait = allocate(/datum/station_trait/cybernetic_revolution)
 	var/datum/job/human_ai/job = allocate(/datum/job/human_ai)
@@ -24,7 +27,7 @@
 
 	var/mob/living/carbon/human/consistent/body = allocate(/mob/living/carbon/human/consistent)
 	body.mind_initialize()
-	var/datum/mind/original_mind = body.mind
+	original_mind = body.mind
 	allocated += original_mind
 	original_mind.set_assigned_role(job)
 	var/obj/item/organ/brain/old_brain = body.get_organ_slot(ORGAN_SLOT_BRAIN)
@@ -36,6 +39,13 @@
 	TEST_ASSERT(QDELETED(old_brain), "The old brain was not discarded.")
 	TEST_ASSERT_EQUAL(body.mind, original_mind, "Replacing Big Brother's brain removed the player's mind from the body.")
 	TEST_ASSERT_EQUAL(original_mind.current, body, "The player's mind no longer controls Big Brother's body.")
+
+/datum/unit_test/cybernetic_revolution_human_ai/Destroy()
+	// Release the test-owned job before the allocated datums are deleted, even after a failed assertion.
+	if(!QDELETED(original_mind))
+		original_mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
+	original_mind = null
+	return ..()
 
 /datum/unit_test/donor_job_access
 	var/datum/station_trait/job/veteran_advisor/veteran_trait
