@@ -145,7 +145,10 @@
 		tentacle = null
 	if (leash)
 		UnregisterSignal(leash, COMSIG_QDELETING)
-		QDEL_NULL(leash)
+		// Releasing the restraint can itself be triggered by the leash being deleted with its anchor.
+		if (!QDELETED(leash))
+			qdel(leash)
+		leash = null
 	QDEL_NULL(beam_effect)
 
 /obj/item/restraints/legcuffs/goliath_tentacle/equipped(mob/living/user, slot, initial)
