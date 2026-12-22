@@ -159,8 +159,10 @@
 	var/footstep_type = null
 	var/list/footstep_sounds
 	var/stepcount = steps_for_living[source]
-	// any leg covering sounds defaults to shoe sounds
-	if((source.wear_suit?.body_parts_covered|source.w_uniform?.body_parts_covered|source.shoes?.body_parts_covered) & FEET)
+	// Footwraps soften the wearer's own footsteps unless another garment covers the feet.
+	var/covered_feet = (source.wear_suit?.body_parts_covered | source.w_uniform?.body_parts_covered) & FEET
+	var/soft_steps = !covered_feet && istype(source.shoes, /obj/item/clothing/shoes/footwraps)
+	if(covered_feet || (!soft_steps && (source.shoes?.body_parts_covered & FEET)))
 		footstep_type = FOOTSTEP_MOB_SHOE
 	// now pick whether to draw from left foot or right foot sounds
 	else
@@ -216,11 +218,11 @@
 	if(!length(footstep_sounds))
 		return
 
-	var/volume_multiplier = 1
+	var/volume_multiplier = soft_steps ? 0.85 : 1
 	var/range_adjustment = 0
 
 	if(HAS_TRAIT(source, TRAIT_LIGHT_STEP))
-		volume_multiplier = 0.6
+		volume_multiplier *= 0.6
 		range_adjustment = -2
 
 	// list returned by playsound() filled by client mobs who heard the footstep. given to play_fov_effect()

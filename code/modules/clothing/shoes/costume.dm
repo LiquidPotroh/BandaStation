@@ -96,7 +96,8 @@
 /obj/item/clothing/shoes/glow/worn_overlays(mutable_appearance/standing, isinhands, icon_file, bodyshape = NONE)
 	. = ..()
 	if(!isinhands)
-		. += emissive_appearance(DEFAULT_SHOES_FILE, "glow_shoes_emissive", src, alpha = src.alpha)
+		var/emissive_icon = icon_exists(icon_file, "glow_shoes_emissive") ? icon_file : DEFAULT_SHOES_FILE
+		. += emissive_appearance(emissive_icon, "glow_shoes_emissive", src, alpha = src.alpha)
 
 /obj/item/clothing/shoes/glow/update_overlays()
 	. = ..()

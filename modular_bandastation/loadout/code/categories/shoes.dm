@@ -7,6 +7,10 @@
 	abstract_type = /datum/loadout_item/shoes
 
 // MARK: Tier 0
+/datum/loadout_item/shoes/footwraps
+	name = "Обмотки для ног"
+	item_path = /obj/item/clothing/shoes/footwraps
+
 /datum/loadout_item/shoes/sneakers
 	name = "Кросовки"
 	item_path = /obj/item/clothing/shoes/sneakers

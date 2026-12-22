@@ -1,6 +1,42 @@
 // MARK: Shoes //
 
 // MARK: Misc shoes
+/obj/item/clothing/shoes/footwraps
+	name = "cloth footwraps"
+	desc = "Длинные полосы ткани обвивают ступни и щиколотки, оставляя пальцы свободными."
+	icon = 'modular_bandastation/objects/icons/obj/clothing/footwraps.dmi'
+	icon_state = "footwraps"
+	inhand_icon_state = "footwraps"
+	greyscale_config = /datum/greyscale_config/footwraps
+	greyscale_config_worn = /datum/greyscale_config/footwraps/worn
+	greyscale_config_inhand_left = /datum/greyscale_config/footwraps/inhand_left
+	greyscale_config_inhand_right = /datum/greyscale_config/footwraps/inhand_right
+	greyscale_colors = "#D5C5AB"
+	flags_1 = IS_PLAYER_COLORABLE_1 | NO_NEW_GAGS_PREVIEW_1
+	fastening_type = SHOES_STRAPS
+	resistance_flags = FLAMMABLE
+
+/obj/item/clothing/shoes/footwraps/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/gags_recolorable)
+
+/datum/greyscale_config/footwraps
+	name = "Cloth footwraps"
+	icon_file = 'modular_bandastation/objects/icons/obj/clothing/footwraps.dmi'
+	json_config = 'code/datums/greyscale/json_configs/bandastation/footwraps.json'
+
+/datum/greyscale_config/footwraps/worn
+	name = "Cloth footwraps (Worn)"
+	icon_file = 'modular_bandastation/objects/icons/mob/clothing/footwraps.dmi'
+
+/datum/greyscale_config/footwraps/inhand_left
+	name = "Cloth footwraps (Left hand)"
+	icon_file = 'modular_bandastation/objects/icons/mob/inhands/footwraps_left.dmi'
+
+/datum/greyscale_config/footwraps/inhand_right
+	name = "Cloth footwraps (Right hand)"
+	icon_file = 'modular_bandastation/objects/icons/mob/inhands/footwraps_right.dmi'
+
 /obj/item/clothing/shoes/shark
 	name = "shark shoes"
 	desc = "Эти тапочки сделаны из акульей кожи, или нет?"
