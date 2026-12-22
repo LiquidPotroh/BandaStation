@@ -121,7 +121,7 @@
 		return FALSE
 	if(istype(ruleset, /datum/dynamic_ruleset/roundstart/vampire) && !player.dna.species.is_vampire_compatible())
 		return FALSE
-	if(istype(ruleset, /datum/dynamic_ruleset/roundstart/changeling) && is_species(player, /datum/species/ipc))
+	if(ruleset.is_species_blacklisted(player.dna?.species?.type))
 		return FALSE
 	return TRUE
 

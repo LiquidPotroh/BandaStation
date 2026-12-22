@@ -47,10 +47,8 @@
 		JOB_HEAD_OF_PERSONNEL,
 	)
 
-/datum/dynamic_ruleset/latejoin/changeling/is_valid_candidate(mob/candidate, client/candidate_client)
-	if(is_species(candidate, /datum/species/ipc))
-		return FALSE
-	return ..()
+/datum/dynamic_ruleset/latejoin/changeling/get_blacklisted_species()
+	return ..() | list(/datum/species/ipc)
 
 /datum/dynamic_ruleset/latejoin/changeling/assign_role(datum/mind/candidate)
 	candidate.add_antag_datum(/datum/antagonist/changeling)
