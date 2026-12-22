@@ -187,16 +187,11 @@
 	if(generator.storms || generator.endless_storm)
 		traits[generator.storm_trait] = TRUE
 	var/datum/space_level/caves
-	var/datum/space_level/level
-	// Reserve both adjacent levels in one allocation, even if mapping yields during generation.
+	// Multi-z links adjacent z values, so the cave level is created immediately below the surface.
 	if(length(generator.connector_points))
-		var/list/cave_traits = ZTRAITS_AWAY + list(ZTRAIT_UP = TRUE, ZTRAIT_BASETURF = generator.floor_type)
+		caves = SSmapping.add_new_zlevel("[name]: пещеры", ZTRAITS_AWAY + list(ZTRAIT_UP = TRUE, ZTRAIT_BASETURF = generator.floor_type))
 		traits[ZTRAIT_DOWN] = TRUE
-		var/list/datum/space_level/levels = SSmapping.add_new_zlevels(list("[name]: пещеры", name), list(cave_traits, traits))
-		caves = levels[1]
-		level = levels[2]
-	else
-		level = SSmapping.add_new_zlevel(name, traits)
+	var/datum/space_level/level = SSmapping.add_new_zlevel(name, traits)
 	SSovermap.set_planet_level_air(level.z_value, gas_mix)
 	if(caves)
 		SSovermap.set_planet_level_air(caves.z_value, gas_mix)
