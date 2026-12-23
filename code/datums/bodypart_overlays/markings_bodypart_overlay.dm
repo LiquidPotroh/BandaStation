@@ -113,7 +113,7 @@
 	icon_state = icon_exists(icon, "[icon_state]_detail_head") ? "[icon_state]_detail" : SPRITE_ACCESSORY_NONE
 
 /datum/bodypart_overlay/simple/body_marking/unathi/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
-	return ..() && !(owner?.obscured_slots & hide_flags) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
+	return ..() && !(owner?.obscured_slots & hide_flags) && !bodypart_owner.wearing_expedition_helmet(SPECIES_UNATHI)
 
 /datum/bodypart_overlay/simple/body_marking/unathi/crest
 	dna_feature_key = FEATURE_UNATHI_CREST

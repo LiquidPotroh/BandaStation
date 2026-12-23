@@ -131,7 +131,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	return bodypart_owner.draw_color
 
 /datum/bodypart_overlay/mutant/horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
-	return ..() && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
+	return ..() && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_UNATHI)
 
 ///The frills of a lizard (like weird fin ears)
 /obj/item/organ/frills
@@ -161,7 +161,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	color_source = ORGAN_COLOR_OVERRIDE
 
 /datum/bodypart_overlay/mutant/frills/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
-	return ..() && sprite_datum && sprite_datum.icon_state != SPRITE_ACCESSORY_NONE && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
+	return ..() && sprite_datum && sprite_datum.icon_state != SPRITE_ACCESSORY_NONE && !(bodypart_owner.owner?.obscured_slots & HIDEHAIR) && !bodypart_owner.wearing_expedition_helmet(SPECIES_UNATHI)
 
 /datum/bodypart_overlay/mutant/frills/override_color(obj/item/bodypart/bodypart_owner)
 	webbing_color = null
@@ -256,7 +256,7 @@ Unlike normal organs, we're actually inside a persons limbs at all times
 	offset_location = UPPER_BODY
 
 /datum/bodypart_overlay/mutant/snout/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
-	return ..() && !(bodypart_owner.owner?.obscured_slots & HIDESNOUT) && !bodypart_owner.wearing_expedition_helmet(SPECIES_LIZARD)
+	return ..() && !(bodypart_owner.owner?.obscured_slots & HIDESNOUT) && !bodypart_owner.wearing_expedition_helmet(SPECIES_UNATHI)
 
 ///A moth's antennae
 /obj/item/organ/antennae

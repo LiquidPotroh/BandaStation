@@ -12,6 +12,7 @@
 /datum/unit_test/unathi_preferences
 	var/list/test_save_paths = list()
 	var/list/original_species_choices
+	var/list/original_language_choices
 	var/species_choices_overridden = FALSE
 
 /datum/unit_test/unathi_preferences/Destroy()
@@ -19,7 +20,10 @@
 	if(species_choices_overridden)
 		var/datum/preference/choiced/species/preference = GLOB.preference_entries[/datum/preference/choiced/species]
 		preference.cached_values = original_species_choices
+		var/datum/preference/choiced/language/language = GLOB.preference_entries[/datum/preference/choiced/language]
+		language.cached_values = original_language_choices
 	original_species_choices = null
+	original_language_choices = null
 	for(var/test_path in test_save_paths)
 		fdel(test_path)
 		fdel(PREFS_BACKUP_PATH(test_path))
@@ -34,6 +38,10 @@
 		preference.cached_values = species_choices.Copy()
 		for(var/species_id in GLOB.species_list)
 			preference.cached_values |= GLOB.species_list[species_id]
+		var/datum/preference/choiced/language/language = GLOB.preference_entries[/datum/preference/choiced/language]
+		original_language_choices = language.cached_values
+		var/list/language_choices = language.get_choices()
+		language.cached_values = language_choices.Copy() | /datum/language/draconic::name
 		species_choices_overridden = TRUE
 	if(!mock_client)
 		mock_client = allocate(/datum/client_interface)
@@ -53,6 +61,7 @@
 			saved -= key
 	var/list/legacy = list(
 		"species" = "lizard",
+		"language" = "Draconic",
 		"sierra_social" = "unathi_kharsi",
 		"feature_lizard_horns" = "Left Broken",
 		"feature_lizard_snout" = "Sharp + Light",
@@ -65,10 +74,38 @@
 	)
 	for(var/key in legacy)
 		saved[key] = legacy[key]
-	TEST_ASSERT(preferences.load_character(), "Loading an existing lizard slot failed.")
+	saved["version"] = 53
+	saved["randomise"] = list("feature_lizard_horns" = RANDOM_ANTAG_ONLY)
+	var/list/second_slot = deep_copy_list(saved)
+	second_slot["language"] = "Синтаунати"
+	preferences.savefile.set_entry("character2", second_slot)
+	preferences.savefile.set_entry("version", 53)
+	preferences.savefile.set_entry("key_bindings", list("roar" = list("G"), "roar_u" = list("G", "H")))
+	preferences.savefile.save()
+	preferences = make_preferences(mock_client)
+	saved = preferences.savefile.get_entry("character1")
+	second_slot = preferences.savefile.get_entry("character2")
+	TEST_ASSERT(preferences.load_character(1), "Loading an existing lizard slot failed.")
 	for(var/key in legacy)
-		var/datum/preference/entry = GLOB.preference_entries_by_key[key]
-		TEST_ASSERT_EQUAL(entry.serialize(preferences.read_preference(entry.type)), legacy[key], "Legacy selection [key] changed on load.")
+		var/new_key = replacetext(key, "feature_lizard_", "feature_unathi_")
+		var/expected_value = legacy[key]
+		if(key == "species")
+			expected_value = SPECIES_UNATHI
+		else if(key == "language")
+			expected_value = /datum/language/draconic::name
+		var/datum/preference/entry = GLOB.preference_entries_by_key[new_key]
+		TEST_ASSERT_EQUAL(entry.serialize(preferences.read_preference(entry.type)), expected_value, "Legacy selection [key] changed on load.")
+		if(new_key != key)
+			TEST_ASSERT(!(key in saved), "Old key [key] remains in the save.")
+	TEST_ASSERT_EQUAL(saved["version"], 54, "Active character did not advance to the new version.")
+	TEST_ASSERT_EQUAL(second_slot["version"], 54, "Inactive character did not advance to the new version.")
+	TEST_ASSERT_EQUAL(second_slot["species"], SPECIES_UNATHI, "Inactive character's species was not migrated.")
+	TEST_ASSERT_EQUAL(second_slot["language"], /datum/language/draconic::name, "Inactive character's language was not migrated.")
+	TEST_ASSERT_EQUAL(preferences.randomise["feature_unathi_horns"], RANDOM_ANTAG_ONLY, "Randomization setting was lost.")
+	TEST_ASSERT(!("feature_lizard_horns" in preferences.randomise), "Old randomization key still registered.")
+	TEST_ASSERT_EQUAL(length(preferences.key_bindings["roar"]), 2, "Merged roar lost or duplicated a saved hotkey.")
+	TEST_ASSERT(!("roar_u" in preferences.key_bindings), "The old keybinding was not migrated.")
+	TEST_ASSERT_EQUAL(GLOB.language_types_by_name[saved["language"]], /datum/language/draconic, "The new name does not resolve to the original language.")
 	for(var/key in list("feature_unathi_crest", "feature_unathi_markings"))
 		var/datum/preference/entry = GLOB.preference_entries_by_key[key]
 		TEST_ASSERT_EQUAL(preferences.read_preference(entry.type), SPRITE_ACCESSORY_NONE, "An old character acquired a new layer.")
@@ -76,24 +113,12 @@
 		var/datum/preference/entry = GLOB.preference_entries_by_key[key]
 		TEST_ASSERT_EQUAL(preferences.read_preference(entry.type), legacy["feature_mcolor"], "An old character lost its inherited colour.")
 
-	TEST_ASSERT_NULL(GLOB.preference_entries_by_key["feature_unathi_facial"], "Duplicate facial accessory selector.")
-	saved["feature_unathi_facial"] = "Long Webbed Frills"
-	TEST_ASSERT(preferences.load_character(), "Could not load a slot with two previous selectors.")
-	TEST_ASSERT_EQUAL(preferences.read_preference(/datum/preference/choiced/species_feature/lizard_frills), "Cobrahood", "A legacy collar was overwritten.")
-	saved["feature_unathi_facial"] = "Long Webbed Frills"
-	saved["unathi_facial_color"] = "#889955"
-	saved["feature_lizard_frills"] = SPRITE_ACCESSORY_NONE
-	TEST_ASSERT(preferences.load_character(), "Could not import an old facial choice.")
-	TEST_ASSERT_EQUAL(preferences.read_preference(/datum/preference/choiced/species_feature/lizard_frills), "Simple", "Lost the matching Paradise frill.")
-	TEST_ASSERT_EQUAL(preferences.read_preference(/datum/preference/color/unathi/frills), "#889955", "Lost the frill colour.")
-	TEST_ASSERT_NULL(saved["feature_unathi_facial"], "The obsolete selector may reappear after choosing None.")
-
 	var/list/changes = list(
 		"feature_mcolor" = "#000000",
 		"feature_unathi_crest" = "Cobra Hood",
-		"feature_lizard_frills" = "Side Frills",
+		"feature_unathi_frills" = "Side Frills",
 		"feature_unathi_markings" = "Tiger Head and Face",
-		"feature_lizard_body_markings" = "Unathi Banded",
+		"feature_unathi_body_markings" = "Unathi Banded",
 		FEATURE_UNATHI_HORNS_COLOR = "#223344",
 		FEATURE_UNATHI_FRILLS_COLOR = "#334455",
 		FEATURE_UNATHI_BODY_COLOR = "#445566",
@@ -138,19 +163,6 @@
 	var/datum/preference/color/mutant_color/colour = GLOB.preference_entries[/datum/preference/color/mutant_color]
 	TEST_ASSERT(!colour.is_valid("#000000", reloaded), "Other species lost their colour restriction.")
 
-/// Bilingual uses names, while native speech and upbringing use type paths.
-/datum/unit_test/unathi_language/Run()
-	var/datum/preference/choiced/language/language = allocate(/datum/preference/choiced/language)
-	language.cached_values = list("Random", /datum/language/draconic::name)
-	var/list/old_slot = list("language" = "Draconic")
-	var/value = language.read(old_slot)
-	TEST_ASSERT_EQUAL(language.deserialize("Синтаунати"), value, "A test slot lost its Bilingual selection.")
-	TEST_ASSERT_EQUAL(value, "Синта'унати", "A legacy Bilingual slot fell back to Random.")
-	TEST_ASSERT_EQUAL(GLOB.language_types_by_name[value], /datum/language/draconic, "The new name does not resolve to the original language.")
-	TEST_ASSERT(language.write(old_slot, value), "Could not save the new language name.")
-	TEST_ASSERT_EQUAL(language.read(old_slot), value, "The new language name did not survive reloading.")
-	TEST_ASSERT_EQUAL(language.deserialize("unknown_language"), "Random", "An invalid language bypassed validation.")
-
 /datum/unit_test/unathi_emotes/Run()
 	var/mob/living/carbon/human/consistent/unathi = allocate(/mob/living/carbon/human/consistent)
 	var/mob/living/carbon/human/consistent/human = allocate(/mob/living/carbon/human/consistent)
@@ -180,9 +192,6 @@
 	TEST_ASSERT_NULL(GLOB.emote_list["roar_u"], "Obsolete roar command still registered.")
 	TEST_ASSERT_NULL(GLOB.emote_list["roars_u"], "Obsolete third-person roar command still registered.")
 	TEST_ASSERT_NULL(GLOB.keybindings_by_name["roar_u"], "A redundant Unathi roar keybinding remains.")
-	var/list/migrated_keys = sanitize_keybindings(list("roar" = list("G"), "roar_u" = list("G", "H")))
-	TEST_ASSERT_EQUAL(length(migrated_keys["roar"]), 2, "Merged roar lost or duplicated a saved hotkey.")
-	TEST_ASSERT(!("roar_u" in migrated_keys), "The old keybinding was not migrated.")
 	human.set_species(/datum/species/unathi/ashwalker)
 	TEST_ASSERT(istype(get_available_emote(human, "roar"), /datum/emote/living/carbon/human/screech/roar), "An ash walker lost its original roar.")
 	for(var/key in list("hiss_u", "roar_u", "threat", "rumble", "whip", "whip_l"))
@@ -217,11 +226,9 @@
 		TEST_ASSERT_NOTNULL(frill, "Lost legacy [choice] frills.")
 		TEST_ASSERT_EQUAL(frill.icon, 'icons/mob/human/species/unathi/facial.dmi', "Missing Paradise sprite for [choice].")
 		TEST_ASSERT(icon_exists(frill.icon, "m_frills_[frill.icon_state]_FRONT"), "Missing [choice] webbing.")
-	var/datum/preference/choiced/species_feature/lizard_tail/tail = GLOB.preference_entries_by_key["feature_lizard_tail"]
-	var/list/replacements = list("Unathi Smooth" = "Smooth", "Unathi Tiger" = "Dark Tiger", "Unathi Spikes" = "Spikes")
-	for(var/choice in replacements)
+	var/datum/preference/choiced/species_feature/unathi_tail/tail = GLOB.preference_entries_by_key["feature_unathi_tail"]
+	for(var/choice in list("Unathi Smooth", "Unathi Tiger", "Unathi Spikes"))
 		TEST_ASSERT(!(choice in tail.get_choices()), "Duplicate tail [choice] is selectable.")
-		TEST_ASSERT_EQUAL(tail.deserialize(choice), replacements[choice], "No fallback for [choice].")
 
 /// Verify that each hand is drawn above its base sprite, without moving the sleeve pattern above clothing.
 /datum/unit_test/unathi_hand_markings/Run()

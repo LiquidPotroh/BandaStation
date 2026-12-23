@@ -1,17 +1,17 @@
-/proc/generate_lizard_side_shot(datum/sprite_accessory/sprite_accessory, key, include_snout = TRUE, is_marking = FALSE)
-	var/static/datum/universal_icon/lizard
-	var/static/datum/universal_icon/lizard_with_snout
+/proc/generate_unathi_side_shot(datum/sprite_accessory/sprite_accessory, key, include_snout = TRUE, is_marking = FALSE)
+	var/static/datum/universal_icon/unathi
+	var/static/datum/universal_icon/unathi_with_snout
 
-	if (isnull(lizard))
-		lizard = uni_icon('icons/mob/human/species/lizard/bodyparts.dmi', "lizard_head", EAST)
+	if (isnull(unathi))
+		unathi = uni_icon('icons/mob/human/species/lizard/bodyparts.dmi', "unathi_head", EAST)
 		var/datum/universal_icon/eyes = uni_icon(/obj/item/organ/eyes/lizard::eye_icon, "[/obj/item/organ/eyes/lizard::eye_icon_state]_l", EAST)
 		eyes.blend_color(COLOR_GRAY, ICON_MULTIPLY)
-		lizard.blend_icon(eyes, ICON_OVERLAY)
+		unathi.blend_icon(eyes, ICON_OVERLAY)
 
-		lizard_with_snout = lizard.copy()
-		lizard_with_snout.blend_icon(uni_icon('icons/mob/human/species/lizard/lizard_misc.dmi', "m_snout_round_ADJ", EAST), ICON_OVERLAY)
+		unathi_with_snout = unathi.copy()
+		unathi_with_snout.blend_icon(uni_icon('icons/mob/human/species/lizard/lizard_misc.dmi', "m_snout_round_ADJ", EAST), ICON_OVERLAY)
 
-	var/datum/universal_icon/final_icon = include_snout ? lizard_with_snout.copy() : lizard.copy()
+	var/datum/universal_icon/final_icon = include_snout ? unathi_with_snout.copy() : unathi.copy()
 
 	if (!isnull(sprite_accessory) && sprite_accessory.icon_state != SPRITE_ACCESSORY_NONE)
 		var/base_state = is_marking ? "[sprite_accessory.icon_state]_head" : "m_[key]_[sprite_accessory.icon_state]_ADJ"
@@ -29,19 +29,19 @@
 
 	return final_icon
 
-/datum/preference/choiced/species_feature/lizard_body_markings
-	savefile_key = "feature_lizard_body_markings"
+/datum/preference/choiced/species_feature/unathi_body_markings
+	savefile_key = "feature_unathi_body_markings"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Метки на теле"
 	should_generate_icons = TRUE
 	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/lizard
 
-/datum/preference/choiced/species_feature/lizard_body_markings/icon_for(value)
+/datum/preference/choiced/species_feature/unathi_body_markings/icon_for(value)
 	var/datum/sprite_accessory/sprite_accessory = get_accessory_for_value(value)
 
 	var/direction = value == /datum/sprite_accessory/lizard_markings/unathi_stripe::name ? NORTH : SOUTH
-	var/datum/universal_icon/final_icon = uni_icon('icons/mob/human/species/lizard/bodyparts.dmi', "lizard_chest_m", direction)
+	var/datum/universal_icon/final_icon = uni_icon('icons/mob/human/species/lizard/bodyparts.dmi', "unathi_chest_m", direction)
 
 	if (sprite_accessory.icon_state != SPRITE_ACCESSORY_NONE)
 		var/datum/universal_icon/body_markings_icon = uni_icon(sprite_accessory.icon, "male_[sprite_accessory.icon_state]_chest", direction)
@@ -54,37 +54,37 @@
 
 	return final_icon
 
-/datum/preference/choiced/species_feature/lizard_frills
-	savefile_key = "feature_lizard_frills"
+/datum/preference/choiced/species_feature/unathi_frills
+	savefile_key = "feature_unathi_frills"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Отростки морды"
 	should_generate_icons = TRUE
 	relevant_organ = /obj/item/organ/frills
 
-/datum/preference/choiced/species_feature/lizard_frills/icon_for(value)
-	return generate_lizard_side_shot(get_accessory_for_value(value), "frills")
+/datum/preference/choiced/species_feature/unathi_frills/icon_for(value)
+	return generate_unathi_side_shot(get_accessory_for_value(value), "frills")
 
-/datum/preference/choiced/species_feature/lizard_horns
-	savefile_key = "feature_lizard_horns"
+/datum/preference/choiced/species_feature/unathi_horns
+	savefile_key = "feature_unathi_horns"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Рога"
 	should_generate_icons = TRUE
 	relevant_organ = /obj/item/organ/horns
 
-/datum/preference/choiced/species_feature/lizard_horns/icon_for(value)
-	return generate_lizard_side_shot(get_accessory_for_value(value), "horns")
+/datum/preference/choiced/species_feature/unathi_horns/icon_for(value)
+	return generate_unathi_side_shot(get_accessory_for_value(value), "horns")
 
-/datum/preference/choiced/lizard_legs
-	savefile_key = "feature_lizard_legs"
+/datum/preference/choiced/unathi_legs
+	savefile_key = "feature_unathi_legs"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 
-/datum/preference/choiced/lizard_legs/init_possible_values()
+/datum/preference/choiced/unathi_legs/init_possible_values()
 	return list(NORMAL_LEGS, DIGITIGRADE_LEGS)
 
-/datum/preference/choiced/lizard_legs/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
+/datum/preference/choiced/unathi_legs/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
 	target.dna.features[FEATURE_LEGS] = value
 	// Hack to update the dummy in the preference menu
 	// (Because digi legs are ONLY handled on species change)
@@ -109,31 +109,31 @@
 		new_part.update_limb(is_creating = TRUE)
 		qdel(old_part)
 
-/datum/preference/choiced/lizard_legs/is_accessible(datum/preferences/preferences)
+/datum/preference/choiced/unathi_legs/is_accessible(datum/preferences/preferences)
 	if(!..())
 		return FALSE
 	var/datum/species/species_type = preferences.read_preference(/datum/preference/choiced/species)
 	return initial(species_type.digitigrade_customization) == DIGITIGRADE_OPTIONAL
 
-/datum/preference/choiced/species_feature/lizard_snout
-	savefile_key = "feature_lizard_snout"
+/datum/preference/choiced/species_feature/unathi_snout
+	savefile_key = "feature_unathi_snout"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Морда"
 	should_generate_icons = TRUE
 	relevant_organ = /obj/item/organ/snout
 
-/datum/preference/choiced/species_feature/lizard_snout/icon_for(value)
-	return generate_lizard_side_shot(get_accessory_for_value(value), "snout", include_snout = FALSE)
+/datum/preference/choiced/species_feature/unathi_snout/icon_for(value)
+	return generate_unathi_side_shot(get_accessory_for_value(value), "snout", include_snout = FALSE)
 
-/datum/preference/choiced/species_feature/lizard_spines
-	savefile_key = "feature_lizard_spines"
+/datum/preference/choiced/species_feature/unathi_spines
+	savefile_key = "feature_unathi_spines"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	relevant_organ = /obj/item/organ/spines
 
-/datum/preference/choiced/species_feature/lizard_tail
-	savefile_key = "feature_lizard_tail"
+/datum/preference/choiced/species_feature/unathi_tail
+	savefile_key = "feature_unathi_tail"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	relevant_organ = /obj/item/organ/tail/lizard
@@ -150,7 +150,7 @@
 	return SPRITE_ACCESSORY_NONE
 
 /datum/preference/choiced/species_feature/unathi/icon_for(value)
-	return generate_lizard_side_shot(get_accessory_for_value(value), feature_key, is_marking = TRUE)
+	return generate_unathi_side_shot(get_accessory_for_value(value), feature_key, is_marking = TRUE)
 
 /datum/preference/choiced/species_feature/unathi/compile_constant_data()
 	var/list/data = ..()
@@ -167,17 +167,17 @@
 	main_feature_name = "Метки на голове"
 	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/unathi/markings
 
-/datum/preference/choiced/species_feature/lizard_body_markings/compile_constant_data()
+/datum/preference/choiced/species_feature/unathi_body_markings/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = FEATURE_UNATHI_BODY_COLOR
 	return data
 
-/datum/preference/choiced/species_feature/lizard_horns/compile_constant_data()
+/datum/preference/choiced/species_feature/unathi_horns/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = FEATURE_UNATHI_HORNS_COLOR
 	return data
 
-/datum/preference/choiced/species_feature/lizard_frills/compile_constant_data()
+/datum/preference/choiced/species_feature/unathi_frills/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = FEATURE_UNATHI_FRILLS_COLOR
 	return data
@@ -225,14 +225,3 @@
 	savefile_key = FEATURE_UNATHI_FACIAL_DETAIL_COLOR
 	relevant_organ = /obj/item/organ/frills
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
-
-/// Map selections saved during testing to the matching Primera tails.
-/datum/preference/choiced/species_feature/lizard_tail/deserialize(input, datum/preferences/preferences)
-	switch(input)
-		if("Unathi Smooth")
-			input = /datum/sprite_accessory/tails/lizard/smooth::name
-		if("Unathi Tiger")
-			input = /datum/sprite_accessory/tails/lizard/dtiger::name
-		if("Unathi Spikes")
-			input = /datum/sprite_accessory/tails/lizard/spikes::name
-	return ..(input, preferences)

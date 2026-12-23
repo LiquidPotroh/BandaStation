@@ -7,7 +7,7 @@
 	var/list/configured = CONFIG_GET(keyed_list/roundstart_races)
 	original_roundstart_races = GLOB.roundstart_races
 	GLOB.roundstart_races = list(
-		SPECIES_HUMAN, SPECIES_LIZARD, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_VOX,
+		SPECIES_HUMAN, SPECIES_UNATHI, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_VOX,
 		SPECIES_FELINE, SPECIES_IPC, SPECIES_ANDROID, SPECIES_DRASK, SPECIES_RESOMI,
 	)
 	added_races = GLOB.roundstart_races - configured
@@ -93,7 +93,7 @@
 	var/base_time = scanner.get_transformation_duration()
 	scanner.precision_coeff++
 	TEST_ASSERT(scanner.get_transformation_duration() < base_time, "An upgraded part must shorten the cycle.")
-	start["species"] = SPECIES_LIZARD
+	start["species"] = SPECIES_UNATHI
 	TEST_ASSERT(console.ui_act("start_transformation", start, editor), "The scanner must accept a standard target.")
 	TEST_ASSERT(scanner.locked, "The cycle must lock the door.")
 	TEST_ASSERT(!console.ui_act("toggle_lock", list(), editor), "Ordinary controls cannot bypass the lock.")

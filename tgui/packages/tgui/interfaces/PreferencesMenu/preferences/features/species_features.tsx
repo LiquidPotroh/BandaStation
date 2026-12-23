@@ -77,7 +77,7 @@ export const feature_monkey_tail: FeatureChoiced = {
   },
 };
 
-export const feature_lizard_legs: FeatureChoiced = {
+export const feature_unathi_legs: FeatureChoiced = {
   name: 'Ноги',
   component: (
     props: FeatureValueProps<string, string, FeatureChoicedServerData>,
@@ -86,7 +86,7 @@ export const feature_lizard_legs: FeatureChoiced = {
   },
 };
 
-export const feature_lizard_spines: FeatureChoiced = {
+export const feature_unathi_spines: FeatureChoiced = {
   name: 'Шипы',
   component: (
     props: FeatureValueProps<string, string, FeatureChoicedServerData>,
@@ -95,7 +95,7 @@ export const feature_lizard_spines: FeatureChoiced = {
   },
 };
 
-export const feature_lizard_tail: FeatureChoiced = {
+export const feature_unathi_tail: FeatureChoiced = {
   name: 'Хвост',
   component: (
     props: FeatureValueProps<string, string, FeatureChoicedServerData>,

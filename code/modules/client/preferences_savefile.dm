@@ -13,7 +13,7 @@
 /// You do not need to raise this if you are adding new values that have sane defaults.
 /// Only raise this value when changing the meaning/format/name/layout of an existing value
 /// where you would want the updater procs below to run
-#define SAVEFILE_VERSION_MAX 53
+#define SAVEFILE_VERSION_MAX 54
 
 #define IS_DATA_OBSOLETE(version) (version == SAVE_DATA_OBSOLETE)
 #define SHOULD_UPDATE_DATA(version) (version >= SAVE_DATA_NO_ERROR && version < SAVEFILE_VERSION_MAX)
@@ -116,6 +116,32 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			var/keys = key_bindings["swap_hands"]
 			key_bindings -= "swap_hands"
 			key_bindings["swap_hands_row"] = keys
+
+	if(current_version < 54 && islist(key_bindings) && ("roar_u" in key_bindings))
+		var/list/old_roar_keys = sanitize_islist(key_bindings["roar_u"], list())
+		var/list/roar_keys = sanitize_islist(key_bindings["roar"], list())
+		key_bindings["roar"] = roar_keys | old_roar_keys
+		key_bindings -= "roar_u"
+
+/// One-time rewrite of serialized Unathi IDs, accessory keys, and Bilingual's language name.
+/datum/preferences/proc/migrate_unathi_preferences(list/save_data)
+	if(save_data["species"] == "lizard")
+		save_data["species"] = SPECIES_UNATHI
+	if(save_data["language"] in list("Draconic", "Синтаунати"))
+		save_data["language"] = /datum/language/draconic::name
+
+	var/list/random_fields = save_data["randomise"]
+	for(var/feature in list("body_markings", "frills", "horns", "legs", "snout", "spines", "tail"))
+		var/old_key = "feature_lizard_[feature]"
+		var/new_key = "feature_unathi_[feature]"
+		if(old_key in save_data)
+			if(!(new_key in save_data))
+				save_data[new_key] = save_data[old_key]
+			save_data -= old_key
+		if(islist(random_fields) && (old_key in random_fields))
+			if(!(new_key in random_fields))
+				random_fields[new_key] = random_fields[old_key]
+			random_fields -= old_key
 
 /datum/preferences/proc/update_character(current_version, list/save_data)
 	if (current_version < 41)
@@ -381,9 +407,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		savefile.set_entry("default_slot", default_slot)
 		return FALSE
 
-	// Slots saved while Unathi facial accessories had their own selector.
-	if(save_data["feature_unathi_facial"])
-		merge_unathi_frills(save_data)
+	// Migrate renamed IDs and keys before read_preference can replace them with defaults.
+	if(SHOULD_UPDATE_DATA(data_validity_integer) && data_validity_integer < 54)
+		migrate_unathi_preferences(save_data)
 
 	// BANDASTATION EDIT START - Defaults must never read dependent values from the previous character slot
 	for (var/datum/preference/preference as anything in get_preferences_in_priority_order())
@@ -549,12 +575,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /proc/sanitize_keybindings(value)
 	var/list/base_bindings = sanitize_islist(value,list())
-	// Preserve hotkeys saved before the Unathi roar was merged into the common emote.
-	if("roar_u" in base_bindings)
-		var/list/old_roar_keys = sanitize_islist(base_bindings["roar_u"], list())
-		var/list/roar_keys = sanitize_islist(base_bindings["roar"], list())
-		base_bindings["roar"] = roar_keys | old_roar_keys
-		base_bindings -= "roar_u"
 	for(var/keybind_name in base_bindings)
 		if (!(keybind_name in GLOB.keybindings_by_name))
 			base_bindings -= keybind_name
@@ -567,26 +587,3 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 #undef SAVE_DATA_OBSOLETE
 #undef IS_DATA_OBSOLETE
 #undef SHOULD_UPDATE_DATA
-
-/// Prefer an existing Primera selection if a test slot has both layers. Consume the old
-/// selector once so explicitly choosing None later cannot bring the discarded layer back.
-/datum/preferences/proc/merge_unathi_frills(list/save_data)
-	var/facial = save_data["feature_unathi_facial"]
-	save_data -= "feature_unathi_facial"
-	if(!istext(facial) || facial == SPRITE_ACCESSORY_NONE)
-		return
-	if(save_data["feature_lizard_frills"] && save_data["feature_lizard_frills"] != SPRITE_ACCESSORY_NONE)
-		return
-	var/static/list/aliases = list(
-		"Long Webbed Frills" = /datum/sprite_accessory/frills/simple::name,
-		"Short Webbed Frills" = /datum/sprite_accessory/frills/short::name,
-		"Aquatic Webbed Frills" = /datum/sprite_accessory/frills/aquatic::name,
-		"Big Webbed Frills" = /datum/sprite_accessory/frills/big::name,
-		"Neck Frills" = /datum/sprite_accessory/frills/neck::name,
-		"Full Neck Frills" = /datum/sprite_accessory/frills/neckfull::name,
-	)
-	var/selection = aliases[facial] || facial
-	if(selection in SSaccessories.feature_list[FEATURE_FRILLS])
-		save_data["feature_lizard_frills"] = selection
-		if(save_data["unathi_facial_color"])
-			save_data[FEATURE_UNATHI_FRILLS_COLOR] = save_data["unathi_facial_color"]

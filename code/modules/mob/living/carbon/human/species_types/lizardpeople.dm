@@ -3,8 +3,7 @@
 	// Reptilian humanoids with scaled skin and tails.
 	name = "\improper Unathi"
 	plural_form = "Unathi"
-	// Character slots, backgrounds and job restrictions use the original species ID.
-	id = SPECIES_LIZARD
+	id = SPECIES_UNATHI
 	inherent_traits = list(
 		TRAIT_COLD_BLOODED,
 		TRAIT_MUTANT_COLORS,
@@ -107,8 +106,8 @@ Lizard subspecies: ASHWALKERS
 */
 /datum/species/unathi/ashwalker
 	name = "Ash Walker"
-	id = SPECIES_LIZARD_ASH
-	examine_limb_id = SPECIES_LIZARD
+	id = SPECIES_UNATHI_ASH
+	examine_limb_id = SPECIES_UNATHI
 	mutantlungs = /obj/item/organ/lungs/lavaland
 	mutantbrain = /obj/item/organ/brain/primitive
 	inherent_traits = list(
@@ -127,7 +126,7 @@ Lizard subspecies: ASHWALKERS
 	inherent_factions = list(FACTION_ASHWALKER)
 	species_language_holder = /datum/language_holder/lizard/ash
 	digitigrade_customization = DIGITIGRADE_FORCED
-	examine_limb_id = SPECIES_LIZARD
+	examine_limb_id = SPECIES_UNATHI
 	bodypart_overrides = list(
 		BODY_ZONE_HEAD = /obj/item/bodypart/head/lizard,
 		BODY_ZONE_CHEST = /obj/item/bodypart/chest/lizard,
@@ -146,7 +145,7 @@ Lizard subspecies: SILVER SCALED
 */
 /datum/species/unathi/silverscale
 	name = "Silver Scale"
-	id = SPECIES_LIZARD_SILVER
+	id = SPECIES_UNATHI_SILVER
 	inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID|MOB_REPTILE
 	inherent_traits = list(
 		TRAIT_COLD_BLOODED,
@@ -162,7 +161,7 @@ Lizard subspecies: SILVER SCALED
 	species_language_holder = /datum/language_holder/lizard/silver
 	mutanttongue = /obj/item/organ/tongue/lizard/silver
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_PRIDE | MIRROR_MAGIC | RACE_SWAP | ERT_SPAWN
-	examine_limb_id = SPECIES_LIZARD
+	examine_limb_id = SPECIES_UNATHI
 	///stored mutcolor for when we turn back off of a silverscale.
 	var/old_mutcolor
 
