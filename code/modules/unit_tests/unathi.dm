@@ -119,16 +119,24 @@
 		TEST_ASSERT_NOTNULL(emote, "Cannot use [key] in the emote panel.")
 		TEST_ASSERT_NULL(get_available_emote(human, key), "A human could use [key].")
 		TEST_ASSERT(emote.get_sound(unathi), "Missing sound for [key].")
+		TEST_ASSERT_EQUAL(emote.manual_specific_emote_audio_cooldown, /datum/emote::manual_specific_emote_audio_cooldown, "Nonstandard audio cooldown for [key].")
 		TEST_ASSERT(unathi.emote(key, intentional = TRUE), "Could not dispatch [key].")
 	var/datum/emote/roar = get_available_emote(unathi, "roar")
 	TEST_ASSERT_NOTNULL(roar, "Unathi could not use the merged roar.")
-	TEST_ASSERT_EQUAL(roar.type, /datum/emote/living/carbon/human/unathi/roar, "Unathi received the ordinary scream instead of Paradise's roar.")
-	TEST_ASSERT_EQUAL(roar.manual_specific_emote_audio_cooldown, /datum/emote/living/carbon/human/screech/roar::manual_specific_emote_audio_cooldown, "Unathi roar cooldown differs from the common roar.")
-	TEST_ASSERT(istype(get_available_emote(human, "roar"), /datum/emote/living/carbon/human/screech/roar), "Ordinary humans lost their original roar.")
+	TEST_ASSERT_EQUAL(roar.type, /datum/emote/living/carbon/human/screech/roar, "Unathi roar is not using the common emote.")
+	TEST_ASSERT_EQUAL(get_available_emote(human, "roar"), roar, "Unathi and humans do not share the same roar.")
+	var/list/unathi_roar_sounds = list(
+		'sound/mobs/humanoids/unathi/roar.ogg',
+		'sound/mobs/humanoids/unathi/roar2.ogg',
+		'sound/mobs/humanoids/unathi/roar3.ogg',
+	)
+	TEST_ASSERT(roar.get_sound(unathi) in unathi_roar_sounds, "The common roar did not use the Unathi tongue sound.")
+	var/human_roar_sound = roar.get_sound(human)
+	TEST_ASSERT(human_roar_sound && !(human_roar_sound in unathi_roar_sounds), "The ordinary roar lost its fallback sound.")
 	TEST_ASSERT(unathi.emote("roar", intentional = TRUE), "Could not dispatch the merged roar command.")
 	TEST_ASSERT(!unathi.emote("roars", intentional = TRUE), "The third-person alias bypassed the roar cooldown.")
 	human.set_species(/datum/species/unathi/ashwalker)
-	TEST_ASSERT(istype(get_available_emote(human, "roar"), /datum/emote/living/carbon/human/screech/roar), "An ash walker lost its original roar.")
+	TEST_ASSERT_EQUAL(get_available_emote(human, "roar"), roar, "An ash walker does not use the common roar.")
 	var/obj/item/organ/tail/tail = unathi.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
 	tail.Remove(unathi)
 	qdel(tail)

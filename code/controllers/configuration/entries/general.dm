@@ -743,9 +743,6 @@
 
 /datum/config_entry/string/morgue_cadaver_override_species
 
-/datum/config_entry/string/morgue_cadaver_override_species/ValidateAndSet(str_val)
-	return ..(trim(str_val) == "lizard" ? SPECIES_UNATHI : str_val)
-
 /datum/config_entry/flag/toast_notification_on_init
 
 /datum/config_entry/flag/config_errors_runtime

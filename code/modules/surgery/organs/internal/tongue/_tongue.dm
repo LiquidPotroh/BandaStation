@@ -221,6 +221,11 @@
 			MALE = 'sound/mobs/humanoids/unathi/m_u_sneeze.ogg',
 			FEMALE = 'sound/mobs/humanoids/unathi/f_u_sneeze.ogg',
 		),
+		/datum/emote/living/carbon/human/screech/roar::key = list(
+			'sound/mobs/humanoids/unathi/roar.ogg',
+			'sound/mobs/humanoids/unathi/roar2.ogg',
+			'sound/mobs/humanoids/unathi/roar3.ogg',
+		),
 		/datum/emote/living/carbon/hiss::key = 'sound/mobs/humanoids/lizard/lizard_hiss.ogg',
 		/datum/emote/living/deathgasp::key = 'sound/mobs/humanoids/lizard/deathsound.ogg',
 		/datum/emote/living/carbon/cry::key = list(

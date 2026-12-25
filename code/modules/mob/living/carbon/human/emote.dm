@@ -85,6 +85,9 @@
 	vary = FALSE
 
 /datum/emote/living/carbon/human/screech/get_sound(mob/living/carbon/human/user)
+	. = ..()
+	if(.)
+		return
 	var/datum/emote/scream_emote = GLOB.emote_list[/datum/emote/living/scream::key][1]
 	return scream_emote.get_sound(user)
 
@@ -306,13 +309,6 @@
 	message_mime = "acts out a roar."
 	emote_type = EMOTE_AUDIBLE | EMOTE_VISIBLE
 
-/// Unathi use the Paradise variant of the same roar command.
-/datum/emote/living/carbon/human/screech/roar/can_run_emote(mob/user, status_check = TRUE, intentional, params)
-	var/mob/living/carbon/human/human_user = user
-	if(istype(human_user) && human_user.dna?.species?.type == /datum/species/unathi)
-		return FALSE
-	return ..()
-
 /// emotes for glowy goobers
 /datum/emote/living/carbon/human/glow
 	key = "glow"
@@ -364,12 +360,11 @@
 	var/datum/status_effect/grouped/bodypart_effect/ethereal_glow/glow = user.has_status_effect(/datum/status_effect/grouped/bodypart_effect/ethereal_glow)
 	glow.start_flicker()
 
-/// Paradise SS220 Unathi emotes. Roar shares the common command; hiss retains its own variant.
+/// Paradise SS220 Unathi emotes.
 /datum/emote/living/carbon/human/unathi
 	abstract_type = /datum/emote/living/carbon/human/unathi
 	emote_type = EMOTE_AUDIBLE
 	affected_by_pitch = FALSE
-	manual_specific_emote_audio_cooldown = 15 SECONDS
 
 /datum/emote/living/carbon/human/unathi/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE, params)
 	// An exact species check excludes lizard subtypes such as ash walkers.
@@ -388,20 +383,6 @@
 	audible_description = "шипение"
 	sound = 'sound/mobs/humanoids/unathi/unathihiss.ogg'
 
-/datum/emote/living/carbon/human/unathi/roar
-	key = "roar"
-	key_third_person = "roars"
-	message = "рычит!"
-	message_param = "рычит на %t!"
-	message_mime = "бесшумно рычит!"
-	audible_description = "рычание"
-	manual_specific_emote_audio_cooldown = /datum/emote/living/carbon/human/screech/roar::manual_specific_emote_audio_cooldown
-	sounds_by_mobtype = list(/mob/living/carbon/human = list(
-		'sound/mobs/humanoids/unathi/roar.ogg',
-		'sound/mobs/humanoids/unathi/roar2.ogg',
-		'sound/mobs/humanoids/unathi/roar3.ogg',
-	))
-
 /datum/emote/living/carbon/human/unathi/threat
 	name = "Угрожать (унати)"
 	key = "threat"
@@ -410,7 +391,6 @@
 	message_param = "угрожающе рычит на %t!"
 	message_mime = "угрожающе раскрывает пасть!"
 	audible_description = "угрожающее рычание"
-	manual_specific_emote_audio_cooldown = 16 SECONDS
 	sounds_by_mobtype = list(/mob/living/carbon/human = list(
 		'sound/mobs/humanoids/unathi/threat.ogg',
 		'sound/mobs/humanoids/unathi/threat2.ogg',
@@ -424,7 +404,6 @@
 	message_param = "урчит, глядя на %t."
 	message_mime = "тихо урчит."
 	audible_description = "урчание"
-	manual_specific_emote_audio_cooldown = 30 SECONDS
 	sounds_by_mobtype = list(/mob/living/carbon/human = list(
 		'sound/mobs/humanoids/unathi/rumble.ogg',
 		'sound/mobs/humanoids/unathi/rumble2.ogg',
