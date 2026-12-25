@@ -117,12 +117,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			key_bindings -= "swap_hands"
 			key_bindings["swap_hands_row"] = keys
 
-	if(current_version < 54 && islist(key_bindings) && ("roar_u" in key_bindings))
-		var/list/old_roar_keys = sanitize_islist(key_bindings["roar_u"], list())
-		var/list/roar_keys = sanitize_islist(key_bindings["roar"], list())
-		key_bindings["roar"] = roar_keys | old_roar_keys
-		key_bindings -= "roar_u"
-
 /// One-time rewrite of serialized Unathi IDs, accessory keys, and Bilingual's language name.
 /datum/preferences/proc/migrate_unathi_preferences(list/save_data)
 	if(save_data["species"] == "lizard")
