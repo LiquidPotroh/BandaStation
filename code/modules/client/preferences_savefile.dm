@@ -127,7 +127,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 /datum/preferences/proc/migrate_unathi_preferences(list/save_data)
 	if(save_data["species"] == "lizard")
 		save_data["species"] = SPECIES_UNATHI
-	if(save_data["language"] in list("Draconic", "Синтаунати"))
+	if(save_data["language"] == "Draconic")
 		save_data["language"] = /datum/language/draconic::name
 
 	var/list/random_fields = save_data["randomise"]
