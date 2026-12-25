@@ -40,7 +40,7 @@
 /datum/preference/choiced/species_feature/unathi_body_markings/icon_for(value)
 	var/datum/sprite_accessory/sprite_accessory = get_accessory_for_value(value)
 
-	var/direction = value == /datum/sprite_accessory/lizard_markings/unathi_stripe::name ? NORTH : SOUTH
+	var/direction = sprite_accessory.preview_direction
 	var/datum/universal_icon/final_icon = uni_icon('icons/mob/human/species/lizard/bodyparts.dmi', "unathi_chest_m", direction)
 
 	if (sprite_accessory.icon_state != SPRITE_ACCESSORY_NONE)

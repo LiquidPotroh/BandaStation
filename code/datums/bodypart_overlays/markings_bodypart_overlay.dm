@@ -146,9 +146,9 @@
 /datum/bodypart_overlay/simple/body_marking/unathi/markings/proc/marking_state(obj/item/bodypart/limb)
 	if(sharp_marking_state)
 		var/datum/bodypart_overlay/mutant/snout/snout = locate() in limb.bodypart_overlays
-		switch(snout?.sprite_datum?.icon_state)
-			if("sharp", "sharplight")
-				return sharp_marking_state
+		var/datum/sprite_accessory/snouts/snout_accessory = snout?.sprite_datum
+		if(istype(snout_accessory) && snout_accessory.is_sharp)
+			return sharp_marking_state
 	return round_marking_state
 
 /datum/bodypart_overlay/simple/body_marking/unathi/markings/get_image(obj/item/bodypart/limb, layer_index, layer_real)

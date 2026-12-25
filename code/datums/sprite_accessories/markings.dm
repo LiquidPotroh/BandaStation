@@ -120,6 +120,7 @@
 	icon = 'icons/mob/human/species/unathi/body.dmi'
 	icon_state = "unathi_stripe"
 	gender_specific = TRUE
+	preview_direction = NORTH
 
 /datum/sprite_accessory/lizard_markings/unathi_belly
 	name = "Unathi Belly"
