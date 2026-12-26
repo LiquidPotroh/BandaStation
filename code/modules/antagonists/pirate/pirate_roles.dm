@@ -91,14 +91,8 @@
 	allow_custom_character = NONE
 
 /obj/effect/mob_spawn/ghost_role/human/pirate/silverscale/generate_pirate_name(spawn_gender)
-	var/first_name
-	switch(spawn_gender)
-		if(MALE)
-			first_name = pick(GLOB.lizard_names_male)
-		if(FEMALE)
-			first_name = pick(GLOB.lizard_names_female)
-		else
-			first_name = pick(GLOB.lizard_names_male + GLOB.lizard_names_female)
+	var/datum/language/unathi_language = GLOB.language_datum_instances[/datum/language/draconic]
+	var/first_name = unathi_language.get_random_name(spawn_gender, name_count = 1)
 
 	return "[rank] [first_name]-Серебрянная чешуя"
 
