@@ -4,6 +4,7 @@
 
 #include "code/clothing/items.dm"
 #include "code/clothing/resomi_generated.dm"
+#include "code/clothing/unathi_clothing.dm"
 #include "code/clothing/lesser_form_uniform.dm"
 #include "code/food/kentucky_fried_vox.dm"
 

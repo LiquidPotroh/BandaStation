@@ -849,7 +849,7 @@
 		var/obj/item/helmet = get_part_from_slot(ITEM_SLOT_HEAD)
 		var/fitted_visor = helmet?.get_species_worn_icon(head_species, visor_state, ITEM_SLOT_HEAD)
 		// A fitted visor must not be drawn over a differently shaped, unported helmet.
-		if(fitted_visor == 'modular_bandastation/species/icons/unathi/clothing/modsuit_mod_clothing.dmi')
+		if(head_species == SPECIES_UNATHI && fitted_visor)
 			if(helmet.get_species_worn_icon(head_species, helmet.get_worn_icon_state(ITEM_SLOT_HEAD), ITEM_SLOT_HEAD) != fitted_visor)
 				fitted_visor = null
 		visor_icon = fitted_visor || worn_icon

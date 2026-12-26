@@ -41,18 +41,21 @@
 	// BANDASTATION EDIT START - Species clothing icons
 	var/mob/living/carbon/human/wearer = source.loc
 	var/species_id
+	var/sharp_snout = FALSE
 	if(istype(wearer))
 		switch(checked_slot)
 			// AI EDIT START - Support independent left and right ear slots
 			if(ITEM_SLOT_HEAD, ITEM_SLOT_EYES, ITEM_SLOT_EAR_RIGHT, ITEM_SLOT_EAR_LEFT, ITEM_SLOT_MASK) // BANDASTATION EDIT - Separate ear slots
 			// AI EDIT END
-				species_id = wearer.get_bodypart(BODY_ZONE_HEAD)?.limb_id
+				var/obj/item/bodypart/head/worn_head = wearer.get_bodypart(BODY_ZONE_HEAD)
+				species_id = worn_head?.limb_id
+				sharp_snout = checked_slot == ITEM_SLOT_MASK && species_id == SPECIES_UNATHI && worn_head.has_sharp_unathi_snout()
 			if(ITEM_SLOT_ICLOTHING, ITEM_SLOT_OCLOTHING, ITEM_SLOT_NECK)
 				species_id = wearer.get_bodypart(BODY_ZONE_CHEST)?.limb_id
 			else
 				species_id = wearer.dna?.species?.id
 	// AI EDIT START - Render exposed MOD clothing using its actual equipment slot
-	var/species_icon = overslotting.get_species_worn_icon(species_id, overslotting.get_worn_icon_state(checked_slot), checked_slot, species_id == SPECIES_UNATHI ? bodyshape : NONE)
+	var/species_icon = overslotting.get_species_worn_icon(species_id, overslotting.get_worn_icon_state(checked_slot), checked_slot, species_id == SPECIES_UNATHI ? bodyshape : NONE, sharp_snout)
 	var/mutable_appearance/worn_overlay = overslotting.build_worn_icon(default_layer = -draw_target.layer + 0.1, default_icon_file = get_default_icon_by_slot(checked_slot), override_file = species_icon, bodyshape = bodyshape, slot_id = checked_slot)
 	// AI EDIT END
 	// BANDASTATION EDIT END - Species clothing icons

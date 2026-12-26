@@ -500,7 +500,7 @@ There are several things that need to be remembered:
 
 		var/obj/item/bodypart/chest/bodypart_chest = src.get_bodypart(BODY_ZONE_CHEST)
 		// AI EDIT START - Match the fitted sprite to the slot-specific worn state
-		var/species_icon = worn_item.get_species_worn_icon(bodypart_chest?.limb_id, worn_item.get_worn_icon_state(ITEM_SLOT_OCLOTHING), ITEM_SLOT_OCLOTHING) // BANDASTATION EDIT - Slot-specific worn states
+		var/species_icon = worn_item.get_species_worn_icon(bodypart_chest?.limb_id, worn_item.get_worn_icon_state(ITEM_SLOT_OCLOTHING), ITEM_SLOT_OCLOTHING, bodypart_chest?.limb_id == SPECIES_UNATHI ? bodyshape : NONE)
 		// AI EDIT END
 		if(species_icon)
 			icon_file = species_icon
@@ -551,17 +551,13 @@ There are several things that need to be remembered:
 
 		var/mutant_override = FALSE
 
-		var/obj/item/bodypart/head/bodypart_head = src.get_bodypart(BODY_ZONE_HEAD)
-		// AI EDIT START - Match the fitted sprite to the slot-specific worn state
-		var/datum/bodypart_overlay/mutant/snout/snout = locate() in my_head.bodypart_overlays
-		var/datum/sprite_accessory/snouts/snout_style = snout?.sprite_datum
-		var/species_icon = worn_item.get_species_worn_icon(bodypart_head?.limb_id, worn_item.get_worn_icon_state(ITEM_SLOT_MASK), ITEM_SLOT_MASK, sharp_snout = snout_style?.is_sharp) // BANDASTATION EDIT - Slot-specific worn states
-		// AI EDIT END
+		var/sharp_snout = my_head.limb_id == SPECIES_UNATHI && my_head.has_sharp_unathi_snout()
+		var/species_icon = worn_item.get_species_worn_icon(my_head.limb_id, worn_item.get_worn_icon_state(ITEM_SLOT_MASK), ITEM_SLOT_MASK, sharp_snout = sharp_snout)
 		if(species_icon)
 			icon_file = species_icon
 			mutant_override = TRUE
-		else if(bodypart_head?.limb_id in icon_files_species)
-			icon_file = icon_files_species[bodypart_head?.limb_id]
+		else if(my_head.limb_id in icon_files_species)
+			icon_file = icon_files_species[my_head.limb_id]
 			mutant_override = FALSE
 
 		// AI EDIT START - Validate the slot-specific mask state
@@ -574,8 +570,7 @@ There are several things that need to be remembered:
 		var/mutable_appearance/mask_overlay = wear_mask.build_worn_icon(default_layer = FACEMASK_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape, slot_id = ITEM_SLOT_MASK) // BANDASTATION EDIT - Slot-specific worn states
 		// AI EDIT END
 		apply_height(mask_overlay, UPPER_BODY)
-		var/fitted_unathi_mask = species_icon == 'modular_bandastation/species/icons/unathi/clothing/mask.dmi' || species_icon == 'modular_bandastation/species/icons/unathi/clothing/mask_sharp.dmi'
-		if(!mutant_override || (my_head.limb_id != SPECIES_RESOMI && !fitted_unathi_mask))
+		if(!mutant_override || (my_head.limb_id != SPECIES_RESOMI && my_head.limb_id != SPECIES_UNATHI))
 			my_head.worn_mask_offset?.apply_offset(mask_overlay)
 	// BANDASTATION EDIT STOP - SPECIES CLOTHING ICONS
 		overlays_standing[FACEMASK_LAYER] = mask_overlay

@@ -121,45 +121,63 @@
 			return supplement
 	return null
 
-/// Use only reviewed Paradise states of the actual Primera worn source, not a matching name in an unrelated sheet.
+/// Use the actual snout on this head, including transplanted heads and light markings.
+/obj/item/bodypart/head/proc/has_sharp_unathi_snout()
+	var/datum/bodypart_overlay/mutant/snout/snout = locate() in bodypart_overlays
+	var/datum/sprite_accessory/snouts/style = snout?.sprite_datum
+	return style?.is_sharp
+
+/// MOD boots and chestplates meet at different heights depending on the selected skin.
+/obj/item/clothing/shoes/mod/proc/get_unathi_mod_boots(state)
+	if(!icon_exists(worn_icon, state))
+		return null
+	var/fitted_icon = worn_icon == 'icons/mob/clothing/modsuit/mod_clothing.dmi' ? 'icons/mob/clothing/modsuit/boots_digitigrade.dmi' : 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi'
+	return icon_exists(fitted_icon, state) ? fitted_icon : null
+
+/obj/item/clothing/shoes/mod/fits_digitigrade(mob/living/carbon/wearer)
+	return ..() || (wearer.dna?.species?.id == SPECIES_UNATHI && !isnull(get_unathi_mod_boots(get_worn_icon_state(ITEM_SLOT_FEET))))
+
+/// Native species overrides have priority. Resolve the visible disguise before picking a fitted sheet.
 /obj/item/proc/get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
-	if(greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32)
-		return null
-	// These donor sprites are not fitted to Primera's digitigrade leg templates.
-	if((bodyshape & BODYSHAPE_DIGITIGRADE) && (slot_id == ITEM_SLOT_FEET || slot_id == ITEM_SLOT_ICLOTHING))
-		return null
 	var/source_icon = worn_icon || get_default_icon_by_slot(slot_id)
 	if(istype(src, /obj/item/mod/module))
 		var/obj/item/mod/module/module = src
 		source_icon = module.overlay_icon_file
-	if(source_icon == 'icons/mob/clothing/mask.dmi' && sharp_snout)
-		var/sharp_icon = 'modular_bandastation/species/icons/unathi/clothing/mask_sharp.dmi'
+	else if(!(slot_id in list(ITEM_SLOT_HEAD, ITEM_SLOT_MASK, ITEM_SLOT_NECK, ITEM_SLOT_OCLOTHING, ITEM_SLOT_ICLOTHING, ITEM_SLOT_FEET)))
+		return null
+
+	var/config_worn = greyscale_config_worn
+	var/colors = greyscale_colors
+	var/datum/action/item_action/chameleon/change/disguise = locate() in actions
+	if(disguise?.active_type)
+		config_worn = disguise.disguise_worn_config
+		colors = disguise.disguise_worn_colors
+		var/disguise_icon = disguise.disguise_species_icons?[SPECIES_UNATHI]
+		if(icon_exists(disguise_icon, state))
+			return disguise_icon
+
+	if(bodyshape & BODYSHAPE_DIGITIGRADE)
+		if(slot_id == ITEM_SLOT_FEET)
+			var/obj/item/clothing/shoes/mod/boots = src
+			return istype(boots) ? boots.get_unathi_mod_boots(state) : null
+		if(slot_id == ITEM_SLOT_OCLOTHING && istype(src, /obj/item/clothing/suit/mod))
+			var/plate_icon = get_unathi_clothing_sheet(source_icon, null, null, FALSE, TRUE)
+			if(icon_exists(plate_icon, state))
+				return plate_icon
+		if(slot_id == ITEM_SLOT_ICLOTHING)
+			if(supports_variations_flags & CLOTHING_DIGITIGRADE_VARIATION)
+				return null
+			if(supports_variations_flags & CLOTHING_DIGITIGRADE_MASK)
+				// Let build_worn_icon apply the stock mask if this particular state is missing.
+				var/digitigrade_icon = get_unathi_clothing_sheet(source_icon, config_worn, colors, FALSE, TRUE)
+				return icon_exists(digitigrade_icon, state) ? digitigrade_icon : null
+
+	if(sharp_snout && slot_id == ITEM_SLOT_MASK)
+		var/sharp_icon = get_unathi_clothing_sheet(source_icon, config_worn, colors, TRUE, FALSE)
 		if(icon_exists(sharp_icon, state))
 			return sharp_icon
-	var/static/list/fitted_icons = list(
-		'icons/mob/clothing/feet.dmi' = 'modular_bandastation/species/icons/unathi/clothing/feet.dmi',
-		'icons/mob/clothing/head/costume.dmi' = 'modular_bandastation/species/icons/unathi/clothing/head_costume.dmi',
-		'icons/mob/clothing/head/helmet.dmi' = 'modular_bandastation/species/icons/unathi/clothing/head_helmet.dmi',
-		'icons/mob/clothing/head/utility.dmi' = 'modular_bandastation/species/icons/unathi/clothing/head_utility.dmi',
-		'icons/mob/clothing/mask.dmi' = 'modular_bandastation/species/icons/unathi/clothing/mask.dmi',
-		'icons/mob/clothing/modsuit/mod_clothing.dmi' = 'modular_bandastation/species/icons/unathi/clothing/modsuit_mod_clothing.dmi',
-		'icons/mob/clothing/modsuit/mod_modules.dmi' = 'modular_bandastation/species/icons/unathi/clothing/modsuit_mod_modules.dmi',
-		'icons/mob/clothing/suits/armor.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_armor.dmi',
-		'icons/mob/clothing/suits/chaplain.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_chaplain.dmi',
-		'icons/mob/clothing/suits/costume.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_costume.dmi',
-		'icons/mob/clothing/suits/jacket.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_jacket.dmi',
-		'icons/mob/clothing/suits/utility.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_utility.dmi',
-		'icons/mob/clothing/suits/wizard.dmi' = 'modular_bandastation/species/icons/unathi/clothing/suits_wizard.dmi',
-		'icons/mob/clothing/under/costume.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_costume.dmi',
-		'icons/mob/clothing/under/misc.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_misc.dmi',
-		'icons/mob/clothing/under/security.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_security.dmi',
-		'icons/mob/clothing/under/shorts_pants_shirts.dmi' = 'modular_bandastation/species/icons/unathi/clothing/under_shorts_pants_shirts.dmi',
-	)
-	var/fitted_icon = fitted_icons[source_icon]
-	if(icon_exists(fitted_icon, state))
-		return fitted_icon
-	return null
-
+	var/fitted_icon = get_unathi_clothing_sheet(source_icon, config_worn, colors, FALSE, FALSE)
+	return icon_exists(fitted_icon, state) ? fitted_icon : null
 
 /obj/item/clothing/head/mod
 	worn_icon_species = list(
