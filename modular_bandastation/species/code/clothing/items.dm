@@ -22,7 +22,7 @@
 			species_icon = 'icons/bandastation/mob/species/resomi/clothing/belt_mirror.dmi'
 		else if(worn_icon != 'icons/mob/clothing/back.dmi' && worn_icon != 'icons/mob/clothing/belt.dmi')
 			species_icon = null
-	if(!species_icon && species_id == SPECIES_LIZARD)
+	if(!species_icon && species_id == SPECIES_UNATHI)
 		return get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
 	if(!species_icon && species_id != SPECIES_RESOMI)
 		return null

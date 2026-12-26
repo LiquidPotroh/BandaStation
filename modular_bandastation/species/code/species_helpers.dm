@@ -32,16 +32,5 @@
 		return pick(HUMAN_EVIL_LAUGH_SOUNDS_FEMALE)
 	return pick(HUMAN_EVIL_LAUGH_SOUNDS_MALE)
 
-/datum/species/lizard/get_evil_laugh_sound(mob/living/carbon/human/user)
-	if(user.physique == FEMALE)
-		return pick(
-			'modular_bandastation/emote_panel/audio/unathi/evil_laugh_female_1.ogg',
-			'modular_bandastation/emote_panel/audio/unathi/evil_laugh_female_2.ogg',
-		)
-	return pick(
-		'modular_bandastation/emote_panel/audio/unathi/evil_laugh_male_1.ogg',
-		'modular_bandastation/emote_panel/audio/unathi/evil_laugh_male_2.ogg',
-	)
-
 /datum/species/moth/get_evil_laugh_sound(mob/living/carbon/human/user)
 	return 'sound/mobs/humanoids/moth/moth_laugh1.ogg'

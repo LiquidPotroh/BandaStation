@@ -25,7 +25,7 @@
 	if (!..(value))
 		return FALSE
 
-	if (is_color_dark(value, 15) && preferences?.read_preference(/datum/preference/choiced/species) != /datum/species/lizard)
+	if (is_color_dark(value, 15) && preferences?.read_preference(/datum/preference/choiced/species) != /datum/species/unathi)
 		return FALSE
 
 	return TRUE

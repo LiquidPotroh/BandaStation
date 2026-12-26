@@ -176,6 +176,9 @@
 	&& !(bodypart.bodypart_flags & BODYPART_ABSTRACT) \
 )
 
+/// For set_species(): grow newly required organs, but keep surgical absences from the original body.
+#define GROW_NEW_SPECIES_ORGANS_ONLY 2
+
 // Defines for Species IDs. Used to refer to the name of a species, for things like bodypart names or species preferences.
 #define SPECIES_ABDUCTOR "abductor"
 #define SPECIES_ANDROID "android"
@@ -192,9 +195,9 @@
 #define SPECIES_SPIRIT "spirit"
 #define SPECIES_LUMINESCENT "luminescent"
 #define SPECIES_STARGAZER "stargazer"
-#define SPECIES_LIZARD "lizard"
-#define SPECIES_LIZARD_ASH "ashwalker"
-#define SPECIES_LIZARD_SILVER "silverscale"
+#define SPECIES_UNATHI "unathi"
+#define SPECIES_UNATHI_ASH "ashwalker"
+#define SPECIES_UNATHI_SILVER "silverscale"
 #define SPECIES_NIGHTMARE "nightmare"
 #define SPECIES_MONKEY "monkey"
 #define SPECIES_WORME "worme"

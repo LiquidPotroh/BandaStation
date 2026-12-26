@@ -40,7 +40,7 @@
 	if(species_id == SPECIES_RESOMI && icon_state_to_use && icon_exists(fitted_icon, icon_state_to_use))
 		result = mutable_appearance(fitted_icon, icon_state_to_use)
 	// Keep the normal body-shape and recolouring paths for all other underwear.
-	else if(species_id == SPECIES_LIZARD && !use_female && !use_digi && !greyscale_config && icon == 'icons/mob/clothing/underwear.dmi' && icon_state_to_use == "male_midway")
+	else if(species_id == SPECIES_UNATHI && !use_female && !use_digi && !greyscale_config && icon == 'icons/mob/clothing/underwear.dmi' && icon_state_to_use == "male_midway")
 		result = mutable_appearance('modular_bandastation/species/icons/unathi/clothing/underwear.dmi', icon_state_to_use)
 	else if(cached_icons[key]) // it's already cached
 		result = mutable_appearance(icon(cached_icons[key]))
