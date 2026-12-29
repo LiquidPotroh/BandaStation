@@ -285,6 +285,9 @@ do { \
 	greyscale_config_inhand_left = /datum/greyscale_config/sneakers/inhand_left
 	greyscale_config_inhand_right = /datum/greyscale_config/sneakers/inhand_right
 	greyscale_colors = "#545454#ffffff"
+	// The disguise only changes the appearance; the real shoes always fit digitigrade feet.
+	supports_variations_flags = CLOTHING_DIGITIGRADE_MASK
+	bodyshapes_with_variations = BODYSHAPE_DIGITIGRADE
 	resistance_flags = NONE
 	clothing_flags = CARP_STYLE_FACTOR
 	armor_type = /datum/armor/shoes_chameleon
@@ -294,6 +297,29 @@ do { \
 /obj/item/clothing/shoes/chameleon/Initialize(mapload)
 	. = ..()
 	create_storage(storage_type = /datum/storage/pockets/shoes)
+
+/obj/item/clothing/shoes/chameleon/get_general_color(icon/base_icon)
+	var/datum/action/item_action/chameleon/change/shoes/disguise = locate() in actions
+	if(disguise?.disguise_worn_colors && ispath(disguise.active_type, /obj/item/clothing/shoes/sneakers))
+		var/list/colors = SSgreyscale.ParseColorString(disguise.disguise_worn_colors)
+		if(length(colors))
+			return colors[1]
+	return ..()
+
+/obj/item/clothing/shoes/chameleon/generate_digitigrade_icons(icon/base_icon, greyscale_colors)
+	var/datum/action/item_action/chameleon/change/shoes/disguise = locate() in actions
+	var/icon/fitted_icon
+	if(!disguise?.active_type || ispath(disguise.active_type, /obj/item/clothing/shoes/sneakers))
+		fitted_icon = icon(SSgreyscale.GetColoredIconByType(/datum/greyscale_config/digitigrade, greyscale_colors), "sneakers_worn")
+	else
+		fitted_icon = ..()
+
+	// Keep the 32px template centered when build_worn_icon uses the disguise's larger dimensions.
+	if(fitted_icon && (worn_x_dimension > ICON_SIZE_X || worn_y_dimension > ICON_SIZE_Y))
+		var/x_padding = (worn_x_dimension - ICON_SIZE_X) / 2
+		var/y_padding = (worn_y_dimension - ICON_SIZE_Y) / 2
+		fitted_icon.Crop(1 - x_padding, 1 - y_padding, worn_x_dimension - x_padding, worn_y_dimension - y_padding)
+	return fitted_icon
 
 /obj/item/clothing/shoes/chameleon/broken
 	flags_1 = parent_type::flags_1 | NO_NEW_GAGS_PREVIEW_1

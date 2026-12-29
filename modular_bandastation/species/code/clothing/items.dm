@@ -7,14 +7,23 @@
 /obj/item/proc/fits_digitigrade(mob/living/carbon/wearer)
 	return (supports_variations_flags & DIGITIGRADE_VARIATIONS) || !isnull(digitigrade_worn_icon_species?[wearer.dna?.species?.id])
 
+/// Returns a fitted digitigrade sprite only when the sheet contains the requested state.
+/obj/item/proc/get_digitigrade_worn_icon(species_id, state, slot_id)
+	var/digitigrade_icon = digitigrade_worn_icon_species?[species_id]
+	if(digitigrade_icon && icon_exists(digitigrade_icon, state))
+		return digitigrade_icon
+	return null
+
 /// Returns a fitted sprite only when it contains the requested worn state.
 /obj/item/proc/get_species_worn_icon(species_id, state, slot_id = NONE, bodyshape = NONE, sharp_snout = FALSE)
 	state ||= get_worn_icon_state(slot_id)
 	if(bodyshape & BODYSHAPE_DIGITIGRADE)
-		var/digitigrade_icon = digitigrade_worn_icon_species?[species_id]
-		if(digitigrade_icon && icon_exists(digitigrade_icon, state))
+		var/digitigrade_icon = get_digitigrade_worn_icon(species_id, state, slot_id)
+		if(digitigrade_icon)
 			return digitigrade_icon
 	var/species_icon = worn_icon_species?[species_id]
+	var/config_worn = greyscale_config_worn
+	var/colors = greyscale_colors
 	if(slot_id == ITEM_SLOT_SUITSTORE)
 		if(species_id != SPECIES_RESOMI)
 			return null
@@ -22,20 +31,19 @@
 			species_icon = 'icons/bandastation/mob/species/resomi/clothing/belt_mirror.dmi'
 		else if(worn_icon != 'icons/mob/clothing/back.dmi' && worn_icon != 'icons/mob/clothing/belt.dmi')
 			species_icon = null
-	if(!species_icon && species_id == SPECIES_UNATHI)
-		return get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
-	if(!species_icon && species_id != SPECIES_RESOMI)
-		return null
-	if(species_id == SPECIES_DRASK && (greyscale_config_worn || worn_x_dimension != 32 || worn_y_dimension != 32))
-		return null
-	if(species_id == SPECIES_RESOMI)
-		var/config_worn = greyscale_config_worn
-		var/colors = greyscale_colors
+	if(species_id == SPECIES_RESOMI || (slot_id == ITEM_SLOT_FEET && istype(src, /obj/item/clothing/shoes/chameleon)))
 		var/datum/action/item_action/chameleon/change/disguise = locate() in actions
 		if(disguise?.active_type)
 			config_worn = disguise.disguise_worn_config
 			colors = disguise.disguise_worn_colors
-			species_icon = disguise.disguise_species_icons?[SPECIES_RESOMI]
+			species_icon = disguise.disguise_species_icons?[species_id]
+	if(!species_icon && species_id == SPECIES_UNATHI)
+		return get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
+	if(!species_icon && species_id != SPECIES_RESOMI)
+		return null
+	if(species_id == SPECIES_DRASK && (config_worn || worn_x_dimension != 32 || worn_y_dimension != 32))
+		return null
+	if(species_id == SPECIES_RESOMI)
 		if(worn_y_offset && !config_worn)
 			species_icon = null
 		var/native_icon = worn_icon || (slot_id == ITEM_SLOT_SUITSTORE ? 'icons/mob/clothing/belt_mirror.dmi' : get_default_icon_by_slot(slot_id))
@@ -76,7 +84,7 @@
 		return get_generated_resomi_worn_icon(slot_id, native_icon, state, config_worn, colors)
 	if(species_id == SPECIES_VOX && species_icon == 'icons/bandastation/mob/species/vox/clothing/feet.dmi' && worn_x_dimension == 64 && worn_y_dimension == 64)
 		species_icon = 'icons/bandastation/mob/species/vox/clothing/feet_64.dmi'
-	if(species_id == SPECIES_VOX && greyscale_config_worn)
+	if(species_id == SPECIES_VOX && config_worn)
 		var/static/list/vox_greyscale_configs = list(
 			/datum/greyscale_config/jumpsuit/worn = /datum/greyscale_config/jumpsuit/worn/vox,
 			/datum/greyscale_config/jumpsuit/prison/worn = /datum/greyscale_config/jumpsuit/prison/worn/vox,
@@ -84,17 +92,22 @@
 			/datum/greyscale_config/beret_badge/worn = /datum/greyscale_config/beret_badge/worn/vox,
 			/datum/greyscale_config/sneakers/worn = /datum/greyscale_config/sneakers/worn/vox,
 			/datum/greyscale_config/sneakers_orange/worn = /datum/greyscale_config/sneakers_orange/worn/vox,
+			/datum/greyscale_config/sneakers_marisa/worn = /datum/greyscale_config/sneakers_marisa/worn/vox,
+			/datum/greyscale_config/glow_shoes/worn = /datum/greyscale_config/glow_shoes/worn/vox,
+			/datum/greyscale_config/jester_shoes/worn = /datum/greyscale_config/jester_shoes/worn/vox,
+			/datum/greyscale_config/lizard_shoes/worn = /datum/greyscale_config/lizard_shoes/worn/vox,
+			/datum/greyscale_config/footwraps/worn = /datum/greyscale_config/footwraps/worn/vox,
 			/datum/greyscale_config/bandana/worn = /datum/greyscale_config/bandana/worn/vox,
 			/datum/greyscale_config/bandana/striped/worn = /datum/greyscale_config/bandana/striped/worn/vox,
 			/datum/greyscale_config/bandana/skull/worn = /datum/greyscale_config/bandana/skull/worn/vox,
 		)
-		var/vox_config = vox_greyscale_configs[greyscale_config_worn]
+		var/vox_config = vox_greyscale_configs[config_worn]
 		if(!vox_config)
 			return null
-		species_icon = SSgreyscale.GetColoredIconByType(vox_config, greyscale_colors)
+		species_icon = SSgreyscale.GetColoredIconByType(vox_config, colors)
 	// Paradise overlays share the original items and their current worn states.
 	// Precoloured 32px art must never replace GAGS colours or large shoe anchors.
-	var/use_paradise = species_id == SPECIES_VOX && !greyscale_config_worn && worn_x_dimension == 32 && worn_y_dimension == 32
+	var/use_paradise = species_id == SPECIES_VOX && !config_worn && worn_x_dimension == 32 && worn_y_dimension == 32
 	if(use_paradise)
 		var/static/list/reviewed_replacements = list(
 			'icons/bandastation/mob/species/vox/clothing/uniform.dmi' = 'icons/bandastation/mob/species/vox/paradise/under_replacement.dmi',
@@ -127,16 +140,6 @@
 	var/datum/sprite_accessory/snouts/style = snout?.sprite_datum
 	return style?.is_sharp
 
-/// MOD boots and chestplates meet at different heights depending on the selected skin.
-/obj/item/clothing/shoes/mod/proc/get_unathi_mod_boots(state)
-	if(!icon_exists(worn_icon, state))
-		return null
-	var/fitted_icon = worn_icon == 'icons/mob/clothing/modsuit/mod_clothing.dmi' ? 'icons/mob/clothing/modsuit/boots_digitigrade.dmi' : 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi'
-	return icon_exists(fitted_icon, state) ? fitted_icon : null
-
-/obj/item/clothing/shoes/mod/fits_digitigrade(mob/living/carbon/wearer)
-	return ..() || (wearer.dna?.species?.id == SPECIES_UNATHI && !isnull(get_unathi_mod_boots(get_worn_icon_state(ITEM_SLOT_FEET))))
-
 /// Native species overrides have priority. Resolve the visible disguise before picking a fitted sheet.
 /obj/item/proc/get_unathi_worn_icon(state, slot_id, bodyshape, sharp_snout)
 	var/source_icon = worn_icon || get_default_icon_by_slot(slot_id)
@@ -158,8 +161,8 @@
 
 	if(bodyshape & BODYSHAPE_DIGITIGRADE)
 		if(slot_id == ITEM_SLOT_FEET)
-			var/obj/item/clothing/shoes/mod/boots = src
-			return istype(boots) ? boots.get_unathi_mod_boots(state) : null
+			// Fitted shoes were already resolved by get_digitigrade_worn_icon.
+			return null
 		if(slot_id == ITEM_SLOT_OCLOTHING && istype(src, /obj/item/clothing/suit/mod))
 			var/plate_icon = get_unathi_clothing_sheet(source_icon, null, null, FALSE, TRUE)
 			if(icon_exists(plate_icon, state))
@@ -285,6 +288,71 @@
 		SPECIES_RESOMI = 'icons/bandastation/mob/species/resomi/clothing/feet.dmi',
 		SPECIES_DRASK = 'icons/bandastation/mob/species/drask/clothing/boots.dmi',
 	)
+
+/// Resolve the actual shoe or chameleon disguise before selecting a fitted sprite.
+/obj/item/clothing/shoes/get_digitigrade_worn_icon(species_id, state, slot_id)
+	. = ..()
+	if(. || slot_id != ITEM_SLOT_FEET)
+		return
+
+	var/config_worn = greyscale_config_worn
+	var/colors = greyscale_colors
+	var/datum/action/item_action/chameleon/change/shoes/disguise = locate() in actions
+	if(disguise?.active_type)
+		config_worn = disguise.disguise_worn_config
+		colors = disguise.disguise_worn_colors
+
+	var/fitted_icon
+	if(config_worn)
+		if(species_id == SPECIES_VOX)
+			return get_species_worn_icon(species_id, state, slot_id)
+		var/static/list/digitigrade_configs = list(
+			/datum/greyscale_config/sneakers/worn = /datum/greyscale_config/sneakers/worn/digitigrade,
+			/datum/greyscale_config/sneakers_orange/worn = /datum/greyscale_config/sneakers_orange/worn/digitigrade,
+			/datum/greyscale_config/sneakers_marisa/worn = /datum/greyscale_config/sneakers_marisa/worn/digitigrade,
+			/datum/greyscale_config/glow_shoes/worn = /datum/greyscale_config/glow_shoes/worn/digitigrade,
+			/datum/greyscale_config/jester_shoes/worn = /datum/greyscale_config/jester_shoes/worn/digitigrade,
+			/datum/greyscale_config/lizard_shoes/worn = /datum/greyscale_config/lizard_shoes/worn/digitigrade,
+			/datum/greyscale_config/footwraps/worn = /datum/greyscale_config/footwraps/worn/digitigrade,
+		)
+		var/fitted_config = digitigrade_configs[config_worn]
+		if(!fitted_config || !colors)
+			return null
+		fitted_icon = SSgreyscale.GetColoredIconByType(fitted_config, colors)
+	else
+		// Different MOD sheets can have distinct art under the same skin name.
+		var/static/list/fitted_sheets = list(
+			DEFAULT_SHOES_FILE = 'icons/mob/clothing/feet_digitigrade.dmi',
+			'modular_bandastation/objects/icons/mob/clothing/shoes.dmi' = 'icons/mob/clothing/feet_digitigrade.dmi',
+			'modular_bandastation/explorers/icons/shoes_worn.dmi' = 'icons/mob/clothing/feet_digitigrade.dmi',
+			'icons/mob/large-worn-icons/64x64/feet.dmi' = 'icons/mob/large-worn-icons/64x64/feet_digitigrade.dmi',
+			'icons/mob/clothing/modsuit/mod_clothing.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade.dmi',
+			'modular_bandastation/objects/icons/mob/clothing/modsuit/mod_clothing.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi',
+			'modular_bandastation/prime_only/icons/centcom/mod_delta.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi',
+			'modular_bandastation/prime_only/icons/mob/mod_midnight.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi',
+			'modular_bandastation/overmap/icons/corsair_worn.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi',
+			'modular_bandastation/aesthetics/clothing/centcom/icons/mob/clothing/modsuit/mod_clothing.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi',
+			'icons/obj/antags/ninja/mod_worn.dmi' = 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi',
+			'modular_bandastation/explorers/icons/mod_worn.dmi' = 'modular_bandastation/explorers/icons/mod_worn_lizard_digitigrade.dmi',
+			'modular_bandastation/objects/icons/obj/clothing/primera_costumes.dmi' = 'modular_bandastation/objects/icons/mob/clothing/primera/digitigrade.dmi',
+			'modular_bandastation/prime_only/icons/centcom/normandy_suit.dmi' = 'modular_bandastation/prime_only/icons/centcom/normandy_boots_digitigrade.dmi',
+		)
+		fitted_icon = fitted_sheets[worn_icon || DEFAULT_SHOES_FILE]
+		if(species_id == SPECIES_VOX && fitted_icon && worn_y_dimension == 32)
+			if(fitted_icon != 'icons/mob/clothing/modsuit/boots_digitigrade_extra.dmi')
+				// Look up existing Vox art without requesting a second digitigrade pass.
+				var/vox_icon = get_species_worn_icon(species_id, state, slot_id)
+				if(vox_icon)
+					return vox_icon
+			fitted_icon = 'icons/bandastation/mob/species/vox/clothing/feet_digitigrade.dmi'
+		else if(species_id == SPECIES_VOX && worn_y_dimension == 64)
+			return get_species_worn_icon(species_id, state, slot_id)
+	if(fitted_icon && icon_exists(fitted_icon, state))
+		return fitted_icon
+	return null
+
+/obj/item/clothing/shoes/fits_digitigrade(mob/living/carbon/wearer)
+	return ..() || !isnull(get_digitigrade_worn_icon(wearer.dna?.species?.id, get_worn_icon_state(ITEM_SLOT_FEET), ITEM_SLOT_FEET))
 
 /obj/item/clothing/neck
 	worn_icon_species = list(
@@ -467,3 +535,53 @@
 /datum/greyscale_config/seifuku/worn/resomi
 	name = "Resomi school uniform (Worn)"
 	icon_file = 'icons/bandastation/mob/species/resomi/clothing/seifuku_gags.dmi'
+
+/datum/greyscale_config/sneakers/worn/digitigrade
+	name = "Digitigrade sneakers (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/sneakers_orange/worn/digitigrade
+	name = "Digitigrade orange sneakers (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/sneakers_marisa/worn/digitigrade
+	name = "Digitigrade Marisa sneakers (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/glow_shoes/worn/digitigrade
+	name = "Digitigrade glow shoes (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+	json_config = 'code/datums/greyscale/json_configs/bandastation/glow_shoes_digitigrade.json'
+
+/datum/greyscale_config/jester_shoes/worn/digitigrade
+	name = "Digitigrade jester shoes (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/lizard_shoes/worn/digitigrade
+	name = "Digitigrade lizardskin boots (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/footwraps/worn/digitigrade
+	name = "Digitigrade footwraps (Worn)"
+	icon_file = 'icons/mob/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/sneakers_marisa/worn/vox
+	name = "Vox Marisa sneakers (Worn)"
+	icon_file = 'icons/bandastation/mob/species/vox/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/glow_shoes/worn/vox
+	name = "Vox glow shoes (Worn)"
+	icon_file = 'icons/bandastation/mob/species/vox/clothing/feet_digitigrade.dmi'
+	json_config = 'code/datums/greyscale/json_configs/bandastation/glow_shoes_digitigrade.json'
+
+/datum/greyscale_config/jester_shoes/worn/vox
+	name = "Vox jester shoes (Worn)"
+	icon_file = 'icons/bandastation/mob/species/vox/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/lizard_shoes/worn/vox
+	name = "Vox lizardskin boots (Worn)"
+	icon_file = 'icons/bandastation/mob/species/vox/clothing/feet_digitigrade.dmi'
+
+/datum/greyscale_config/footwraps/worn/vox
+	name = "Vox footwraps (Worn)"
+	icon_file = 'icons/bandastation/mob/species/vox/clothing/feet_digitigrade.dmi'
