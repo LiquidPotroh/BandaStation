@@ -126,7 +126,8 @@
 /datum/bodypart_overlay/simple/body_marking/unathi/markings
 	dna_feature_key = FEATURE_UNATHI_MARKINGS
 	dna_color_feature_key = FEATURE_UNATHI_MARKINGS_COLOR
-	hide_flags = HIDESNOUT
+	// Clothing covers only the pixels it overlaps; hiding the snout must not hide the rest of the markings.
+	hide_flags = NONE
 	/// Resolved when the accessory changes; only some markings need to inspect the snout.
 	var/round_marking_state
 	var/sharp_marking_state
